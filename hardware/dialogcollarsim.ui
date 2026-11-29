@@ -719,7 +719,7 @@
               <widget class="QComboBox" name="comboBaudrate"/>
              </item>
              <item>
-              <widget class="QCheckBox" name="checkConnect">
+              <widget class="QCheckBox" name="checkConnectUSB">
                <property name="toolTip">
                 <string>Connect to selected port</string>
                </property>
@@ -733,7 +733,7 @@
               </widget>
              </item>
              <item>
-              <widget class="QCheckBox" name="checkConnectAuto">
+              <widget class="QCheckBox" name="checkConnectAutoUSB">
                <property name="toolTip">
                 <string>Connect automatically </string>
                </property>
@@ -786,6 +786,9 @@
              </item>
              <item>
               <widget class="QCheckBox" name="checkConnectBT">
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
                <property name="toolTip">
                 <string>Bluetooth Connect</string>
                </property>
@@ -808,7 +811,7 @@
                </property>
                <property name="icon">
                 <iconset resource="../res/res.qrc">
-                 <normaloff>:/bluetooth-signal.svg</normaloff>:/bluetooth-signal.svg</iconset>
+                 <normaloff>:/bluetooth-signal-0.svg</normaloff>:/bluetooth-signal-0.svg</iconset>
                </property>
               </widget>
              </item>

@@ -37,6 +37,7 @@ SOURCES += \
     dialogregisteranimal.cpp \
     dialogsettings.cpp \
     grpc.cpp \
+    hardware/animatedicons.cpp \
     hardware/bluetooth.cpp \
     hardware/collar//battery.cpp \
     hardware/bolus/accel.cpp \
@@ -61,6 +62,7 @@ SOURCES += \
     hardware/collar/timer.cpp \
     hardware/dialogcollarsim.cpp \
     hardware/collar/screen.cpp \
+    hardware/dialogcollarsim_conn.cpp \
     hardware/gateway/gateway.cpp \
     hardware/loradev_sim.cpp \
     hardware/tools.cpp \
@@ -92,6 +94,7 @@ HEADERS += \
     dialogregisteranimal.h \
     dialogsettings.h \
     grpc.h \
+    hardware/animatedicons.h \
     hardware/arduino.h \
     hardware/bluetooth.h \
     hardware/collar/battery.h \

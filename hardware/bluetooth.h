@@ -29,7 +29,9 @@ public:
 
     explicit BluetoothScanner(QObject *parent = nullptr);
     void startScan();
-    QBluetoothDeviceInfo deviceInfo(const QString& desc);
+    QBluetoothDeviceInfo deviceInfo(const QString& id);
+
+    bool isActive();
 
 signals:
     void newEvent(Event e, const QString& desc = QString());

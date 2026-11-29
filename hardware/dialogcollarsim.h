@@ -9,6 +9,7 @@
 #include <QBluetoothDeviceInfo>
 
 #include "bluetooth.h"
+#include "animatedicons.h"
 
 class Animal;
 class Collar;
@@ -61,11 +62,12 @@ class DialogCollarSim : public QDialog
     Animal* mAnimal = nullptr;
     QString mPrevAnimal;
     QSerialPort mPort;
-    QTimer mTimerRefreshPorts;
+    QTimer mTimerRefresh;
     QSettings& mEnv;
     QIcon mIconMale, mIconFemale, mIconMaleCollar, mIconFemaleCollar;
-    QIcon mIconSoundOff, mIconSoundOn;
-    QIcon mIconShockOff, mIconShockOn;
+    QIcon mIconSoundOff, mIconSoundOn, mIconShockOff, mIconShockOn;
+    AnimatedIcons mIconsBT;
+    int mBtIconIndex  = 0;
     BluetoothScanner mScannerBT;
     BleClient mClientBT;
 
@@ -141,7 +143,7 @@ private slots:
 
     void on_btnSend_clicked();
 
-    void on_checkConnect_toggled(bool checked);
+    void on_checkConnectUSB_toggled(bool checked);
 
     void on_btnGenAKey_clicked();
 
@@ -191,7 +193,7 @@ private slots:
 
     void on_btnSetDateTime_clicked();
 
-    void on_refreshPorts();
+    void on_refresh();
 
     void on_radioConnectionBT_toggled(bool checked);
 
@@ -206,6 +208,12 @@ private slots:
     void on_btnBuildSettings_clicked();
 
     void on_comboErrors_activated(int index);
+
+    void on_bleConnected();
+    void on_bleDisconnected();
+    void on_bleError(const QString& errMsg);
+
+    void on_comboDevicesBT_currentIndexChanged(int index);
 
 private:
     Ui::DialogCollarSim *ui;

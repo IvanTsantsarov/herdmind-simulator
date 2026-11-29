@@ -45,12 +45,15 @@
         <file>usb.svg</file>
         <file>bluetooth_frame.svg</file>
         <file>usb_frame.svg</file>
-        <file>bluetooth-signal.svg</file>
         <file>link.svg</file>
         <file>radar.svg</file>
         <file>crane.svg</file>
         <file>gear.svg</file>
         <file>dots-horizontal.svg</file>
         <file>dots-horizontal-big.svg</file>
+        <file>bluetooth-signal-0.svg</file>
+        <file>bluetooth-signal-3.svg</file>
+        <file>bluetooth-signal-2.svg</file>
+        <file>bluetooth-signal-1.svg</file>
     </qresource>
 </RCC>

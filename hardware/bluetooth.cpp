@@ -33,12 +33,17 @@ void BluetoothScanner::startScan()
     }
 }
 
-QBluetoothDeviceInfo BluetoothScanner::deviceInfo(const QString &desc)
+QBluetoothDeviceInfo BluetoothScanner::deviceInfo(const QString &id)
 {
-    if( mInfo.contains(desc) ) {
-        return mInfo[desc];
+    if( mInfo.contains(id) ) {
+        return mInfo[id];
     }
     return QBluetoothDeviceInfo();
+}
+
+bool BluetoothScanner::isActive()
+{
+    return m_discoveryAgent && m_discoveryAgent->isActive();
 }
 
 void BluetoothScanner::initAndStartAgent()
@@ -59,6 +64,7 @@ void BluetoothScanner::initAndStartAgent()
     // Use QBluetoothDeviceDiscoveryAgent::LowEnergyMethod to scan strictly for BLE
     m_discoveryAgent->start(QBluetoothDeviceDiscoveryAgent::ClassicMethod |
                             QBluetoothDeviceDiscoveryAgent::LowEnergyMethod);
+
 }
 
 void BluetoothScanner::onDeviceDiscovered(const QBluetoothDeviceInfo &device)
@@ -78,7 +84,7 @@ void BluetoothScanner::onDeviceDiscovered(const QBluetoothDeviceInfo &device)
                    .arg(device.rssi());
 
     QString desc = QString("%1|%2|%3").arg(device.name()).arg(identifier).arg(device.rssi());
-    mInfo[desc] = device;
+    mInfo[identifier] = device;
     emit newEvent(Event::NewDevice, desc);
 }
 
