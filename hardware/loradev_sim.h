@@ -55,6 +55,7 @@ private:
     QByteArray mNwkSKey;
     QByteArray mAppSKey;
     QByteArray mAddr;
+    QByteArray mAddrBT;
 
     // 4 bytes - dynamic address, obtained from chirpstack after accepting connection
     QByteArray mDevAddr, mDevAddrRev;
@@ -116,9 +117,10 @@ public:
     QString profileString();
     inline QByteArray appSKey(){ return mAppSKey; }
     inline QByteArray nwkSKey(){ return mNwkSKey; }
+    inline QString addrBT(){ return mAddrBT; }
 
     inline const char* animalName() { return mAnimalName.toLocal8Bit().data(); }
-    void setAnimalName(const char* name);
+    void setAnimalName(const QString &name);
 
     inline void setIsMale(bool is){ mIsMale = is; }
     inline bool isMale(){ return mIsMale; }
@@ -134,9 +136,12 @@ public:
     void setEuiHex(const char* eui);
     void setNKeyHex(const char *key);
     void setAKeyHex(const char *key);
-    void setAddrHex(const char* eui);
+    void setAddrHex(const char* addr);
     QString addrHex();
     void setFPort(uint8_t fp){ mFPort = fp; }
+
+    void setAddrStrBT(const char* addr);
+    void setAddrStrBT(const QString& addr);
 
 
     inline bool isCollar(){ return Profile::Collar == mProfile; }
@@ -156,7 +161,8 @@ public:
                int updateInterval, int sendInterval,
                const QByteArray &devEui = QByteArray(),
                const QByteArray& aSKey = QByteArray(),
-               const QByteArray& nSKey = QByteArray() );
+               const QByteArray& nSKey = QByteArray(),
+               const QByteArray& addrBT = QByteArray() );
 
     void setKeysHex(const QString &devEuiHex,
                  const QString &devAddrHex,

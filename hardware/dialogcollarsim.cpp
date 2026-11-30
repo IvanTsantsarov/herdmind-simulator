@@ -46,7 +46,8 @@ void DialogCollarSim::createMirror(const QString& animalName, bool isMale,
                                    const QString& euiHex,
                                    const QString& akeyHex,
                                    const QString& nkeyHex,
-                                   const QString& addrHex )
+                                   const QString& addrHex,
+                                   const QString& addrBT )
 {
     deleteMirror();
     if( !gMainWindow->isSimulation() ) {
@@ -54,7 +55,8 @@ void DialogCollarSim::createMirror(const QString& animalName, bool isMale,
                              QByteArray::fromHex( euiHex.toLatin1()),
                              QByteArray::fromHex( akeyHex.toLatin1()),
                              QByteArray::fromHex( nkeyHex.toLatin1()),
-                            addrHex.toLatin1());
+                            addrHex.toLatin1(),
+                            addrBT.toLatin1());
     }
 }
 
@@ -500,9 +502,10 @@ void DialogCollarSim::on_btnStore_clicked()
     }
 
     // Update mirror collar
-    mMirror->setAnimalName(mAnimal->name().toLatin1().data());
+    mMirror->setAnimalName(mAnimal->name());
     mMirror->setIsMale(mAnimal->isMale());
     mMirror->setKeysHex( ui->editEui->text(), ui->editAddr->text(), ui->editAKey->text(), ui->editNKey->text());
+    mMirror->setAddrStrBT(ui->editAddrBT->text());
     mAnimal->putCollar(mMirror);
     mPrevAnimal = mAnimal->name();
 
@@ -788,3 +791,24 @@ void DialogCollarSim::on_refresh()
         }
     }
 }
+
+void DialogCollarSim::on_checkAddrBT_toggled(bool checked)
+{
+    ui->editAddrBT->setReadOnly(!checked);
+    ui->btnGenAddrBT->setEnabled(checked);
+}
+
+
+void DialogCollarSim::on_btnCopyAddrBT_clicked()
+{
+    SimTools::clipboardCopy(ui->editAddrBT->text());
+    QToolTip::showText( QCursor::pos(), "BT address copied!");
+}
+
+
+void DialogCollarSim::on_btnGenAddrBT_clicked()
+{
+    QByteArray ba = SimTools::genHex(BLE_ADDR_LEN, ':');
+    ui->editAddrBT->setText(ba.toUpper());
+}
+

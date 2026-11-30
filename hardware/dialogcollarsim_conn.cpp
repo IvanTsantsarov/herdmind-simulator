@@ -166,10 +166,15 @@ void DialogCollarSim::processSerialInput()
         ui->editNKey->setText(args[4].toUpper());
         ui->editAddr->setText(args[5].toUpper());
         ui->editFPort->setText(args[6].toUpper());
+
+        if(args.count() < 8 ) {
+            args.append("00:00:00:00:00:00");
+        }
+        ui->editAddrBT->setText(args[7].toUpper());
         ui->btnReload->setEnabled(false);
         ui->btnStore->setEnabled( ui->comboAnimals->currentIndex() >= 0 );
         if( !mMirror ) {
-            createMirror( args[0], args[1] == "m" ? true :  false, args[2], args[3], args[4], args[5]);
+            createMirror( args[0], args[1] == "m" ? true :  false, args[2], args[3], args[4], args[5], args[7]);
         }
         break;
     }
@@ -281,6 +286,9 @@ void DialogCollarSim::on_checkConnectUSB_toggled(bool checked)
         log = QString("Port %1 open").arg(portName);
         addOutput( log, RESPONCE_COLOR_SUCESS );
         sendToSerial("info", true);
+        if( !ui->checkDeepSleepEnabled->isChecked() ) {
+            sendToSerial("sleep 0", true);
+        }
 
     }else {
         if( !mPort.isOpen() ) {

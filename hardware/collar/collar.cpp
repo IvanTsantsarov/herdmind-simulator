@@ -48,16 +48,16 @@
 Collar::Collar(Animal* animal, bool isSimulation,
                const QByteArray &devEUI,
                const QByteArray& appKey,
-               const QByteArray &nwkKey)
+               const QByteArray &nwkKey, const QString &addrBT)
     : LoraDevSim(isSimulation, QString("%1 collar").arg(animal->name()),
                 LoraDevSim::Profile::Collar,
                 COLLAR_UPDATE_INTERVAL, COLLAR_SEND_INTERVAL,
-                devEUI, appKey, nwkKey), mAnimal(animal)
+                devEUI, appKey, nwkKey, addrBT.toLatin1()), mAnimal(animal)
 {
     commonConstructor();
 
     // TODO: this should not happened here, but must be send from chirpstack
-    setAnimalName( SimTools::translateCyrilic(animal->name()).toLatin1().data() );
+    setAnimalName( animal->name() );
     setIsMale(animal->isMale());
 }
 
@@ -66,14 +66,15 @@ Collar::Collar(QString animalName, bool isMale,
                const QByteArray &devEUI,
                const QByteArray& appKey ,
                const QByteArray &nwkKey,
-               const QByteArray &addrHex)
+               const QByteArray &addrHex,
+               const QString &addrBT)
     : LoraDevSim(false, QString("%1 collar").arg(animalName),
                 LoraDevSim::Profile::Collar,
                 COLLAR_UPDATE_INTERVAL, COLLAR_SEND_INTERVAL,
-                devEUI, appKey, nwkKey)
+                devEUI, appKey, nwkKey, addrBT.toLatin1())
 {
     mSleepIntervalMsec = COLLAR_DEEP_SLEEP_INTERVAL;
-    setAnimalName( SimTools::translateCyrilic(animalName).toLatin1().data() );
+    setAnimalName( animalName );
     setIsMale(isMale);
     setAddrHex(addrHex);
     commonConstructor();
@@ -798,4 +799,10 @@ String Collar::getMemInfo()
            "INTMAX:" + maxBlockInternal + "|" +
            "PS:" + freePsram + "|" +
            "PSMAX:" + maxBlockPsram;
+}
+
+String Collar::getBleAddress()
+{
+    // Serial.println("Getting ble address");
+    return Ble::getAddress();
 }

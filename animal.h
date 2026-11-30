@@ -159,7 +159,8 @@ public:
     Collar *putCollar(bool isSimulation,
                       const QByteArray &devEUI = QByteArray(),
                       const QByteArray& appKey = QByteArray(),
-                      const QByteArray &nwkKey  = QByteArray());
+                      const QByteArray &nwkKey  = QByteArray(),
+                      const QString &addrBT = QString() );
     bool removeCollar();
 
     Collar *putCollar(Collar* mirror);

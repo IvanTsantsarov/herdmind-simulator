@@ -67,7 +67,7 @@ public:
 
     static int gen(int minVal, int maxVal);
     inline static int gen(int maxVal) { return gen(0, maxVal); }
-    static QByteArray genHex(int bytesCount);
+    static QByteArray genHex(int bytesCount, char delimeter = 0);
     static QByteArray genAesKey(){ return genHex(AES_BYTES_LEN); }
 
     static QByteArray fileRead(const QString& path, bool* isOk = nullptr);

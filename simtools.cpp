@@ -128,7 +128,7 @@ int SimTools::gen(int minVal, int maxVal)
     return QRandomGenerator::global()->bounded(minVal, maxVal);
 }
 
-QByteArray SimTools::genHex(int bytesCount)
+QByteArray SimTools::genHex(int bytesCount, char delimeter)
 {
     QByteArray result;
     int charsCount = bytesCount*2;
@@ -138,6 +138,9 @@ QByteArray SimTools::genHex(int bytesCount)
         int v = gen(0, 15 );
         int ch = v < 10 ? v + '0' : v + 'A' - 10;
         result.append(ch);
+        if(delimeter && (i&1) && (i < (charsCount-1)) ) {
+            result.append(delimeter);
+        }
     }
 
     return result;

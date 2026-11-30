@@ -236,10 +236,10 @@ Bolus* Animal::putBolus(bool isSimulation, const QByteArray &devEUI, const QByte
     return mBolus;
 }
 
-Collar* Animal::putCollar(bool isSimulation, const QByteArray &devEUI, const QByteArray &appKey, const QByteArray& nwkKey)
+Collar* Animal::putCollar(bool isSimulation, const QByteArray &devEUI, const QByteArray &appKey, const QByteArray& nwkKey, const QString& addrBT)
 {
     if( mCollar ) delete mCollar;
-    mCollar = new Collar(this, isSimulation, devEUI, appKey, nwkKey);
+    mCollar = new Collar(this, isSimulation, devEUI, appKey, nwkKey, addrBT);
     return mCollar;
 }
 
@@ -255,7 +255,7 @@ bool Animal::removeCollar()
 
 Collar *Animal::putCollar(Collar *mirror)
 {
-    return putCollar(false, mirror->eui(), mirror->appSKey(), mirror->nwkSKey());
+    return putCollar(false, mirror->eui(), mirror->appSKey(), mirror->nwkSKey(), mirror->addrBT());
 }
 
 bool Animal::isAhead(Animal *a, float maxCosAngle)

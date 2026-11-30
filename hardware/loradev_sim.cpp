@@ -20,7 +20,7 @@ LoraDevSim::LoraDevSim(bool isSimulation,
                        const QByteArray& devEui,
                        const QByteArray& aSKey,
                        const QByteArray& nSKey
-                       )
+                       , const QByteArray &addrBT)
     : QObject(nullptr), mIsSimulation(isSimulation), mUpdateInterval(updateInterval), mSendInterval(sendInterval)
 {
     mName = name;
@@ -29,6 +29,7 @@ LoraDevSim::LoraDevSim(bool isSimulation,
     mDevEUI = devEui.size() ? devEui : QByteArray::fromHex( SimTools::genHex(EUI_BYTES_LEN) );
     mAppSKey = aSKey.size() ? aSKey : QByteArray::fromHex( SimTools::genAesKey() );
     mNwkSKey = nSKey.size() ? nSKey : QByteArray::fromHex( SimTools::genAesKey() );
+    mAddrBT = addrBT;
 
     QTimer delayTimer;
     delayTimer.singleShot( Tools::rnd(0, sendInterval), this, &LoraDevSim::onTimerStart );
@@ -50,7 +51,8 @@ bool LoraDevSim::setFromJson(const QJsonObject &jobj)
     if( !jobj.contains("devEui") ||
         !jobj.contains("devAddr") ||
         !jobj.contains("appSKey")  ||
-        !jobj.contains("nwkSKey")) {
+        !jobj.contains("nwkSKey") ||
+        !jobj.contains("addrBT")) {
         return false;
     }
 
@@ -58,6 +60,8 @@ bool LoraDevSim::setFromJson(const QJsonObject &jobj)
              jobj["devAddr"].toString(),
              jobj["appSKey"].toString(),
              jobj["nwkSKey"].toString() );
+
+    setAddrStrBT( jobj["addrBT"].toString() );
 
     return true;
 }
@@ -79,11 +83,13 @@ QString LoraDevSim::jsonInfo(const QString& animalName)
         return QString( "{ \"devEui\":\"%1\","
                         "\"devAddr\":\"%2\","
                         "\"appSKey\":\"%3\","
-                        "\"nwkSKey\":\"%4\" }" )
+                        "\"nwkSKey\":\"%4\","
+                        "\"addrBT\":\"%5\"}" )
             .arg(mDevEUI.toHex())
             .arg(mDevAddr.toHex())
             .arg(mAppSKey.toHex())
-            .arg(mNwkSKey.toHex());
+            .arg(mNwkSKey.toHex())
+            .arg(mAddrBT);
     }
 
     return QString( "{ \"name\":\"%1\","
@@ -92,14 +98,16 @@ QString LoraDevSim::jsonInfo(const QString& animalName)
                    "\"applicationId\":\"%4\","
                    "\"deviceProfileId\":\"%5\","
                    "\"appSKey\":\"%6\","
-                   "\"nwkSKey\":\"%7\" }" )
+                   "\"nwkSKey\":\"%7\","
+                    "\"addrBT\":\"%8\" }" )
         .arg(mName)
         .arg(mDevEUI.toHex())
         .arg(mDevAddr.toHex())
         .arg(gSimTools->appId())
         .arg(gSimTools->profileId(mProfile))
         .arg(mAppSKey.toHex())
-        .arg(mNwkSKey.toHex());
+        .arg(mNwkSKey.toHex())
+        .arg(mAddrBT);
 }
 
 
@@ -574,7 +582,19 @@ QString LoraDevSim::addrHex()
 }
 
 
-void LoraDevSim::setAnimalName(const char* name)
+
+void LoraDevSim::setAddrStrBT(const char *addr)
+{
+    mAddrBT = QByteArray(addr, BLE_ADDR_STR_LEN);
+}
+
+void LoraDevSim::setAddrStrBT(const QString &addr)
+{
+    mAddrBT = addr.toLatin1();
+}
+
+
+void LoraDevSim::setAnimalName(const QString& name)
 {
     mAnimalName = SimTools::translateCyrilic( name );
 }

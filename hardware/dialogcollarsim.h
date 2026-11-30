@@ -18,7 +18,7 @@ class DevManager;
 class LoraDevSim;
 class QLineEdit;
 
-#define RESPONCE_COLOR_NORMAL QColor(0, 0, 0)
+#define RESPONCE_COLOR_NORMAL QColor(80, 80, 80)
 #define RESPONCE_COLOR_ERROR QColor(250, 0, 0)
 #define RESPONCE_COLOR_WARNING QColor(250, 250, 0)
 #define RESPONCE_COLOR_SUCESS QColor(0, 0, 250)
@@ -77,7 +77,8 @@ class DialogCollarSim : public QDialog
                       const QString &euiHex,
                       const QString &akeyHex,
                       const QString &nkeyHex,
-                      const QString &addrHex);
+                      const QString &addrHex,
+                      const QString &addrBT);
     void deleteMirror();
 
     void setLightsColor(const QColor& col);
@@ -214,6 +215,12 @@ private slots:
     void on_bleError(const QString& errMsg);
 
     void on_comboDevicesBT_currentIndexChanged(int index);
+
+    void on_checkAddrBT_toggled(bool checked);
+
+    void on_btnCopyAddrBT_clicked();
+
+    void on_btnGenAddrBT_clicked();
 
 private:
     Ui::DialogCollarSim *ui;

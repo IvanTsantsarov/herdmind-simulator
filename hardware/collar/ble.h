@@ -4,6 +4,9 @@
 
 #include "defines.h"
 
+#define BLE_ADDRESS_BYTES_COUNT 6
+#define BLE_ADDRESS_STRING_SIZE (BLE_ADDRESS_BYTES_COUNT * 3 - 1)
+
 class Collar;
 
 class Ble {
@@ -74,6 +77,8 @@ public:
 
     Ble() {}
     ~Ble() {off();}
+
+    static String getAddress();
 
     void on(const char* deviceName, BleEventCallback callback, Collar* collar);
     void off();

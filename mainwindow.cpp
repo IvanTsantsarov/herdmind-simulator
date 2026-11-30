@@ -694,8 +694,8 @@ void MainWindow::updateFenceButtons()
 
 bool MainWindow::syncDevices()
 {
-    if( !ui->checkSimulationSyncDevices->isChecked() ) {
-        qWarning() << "Devices sync disable. Chirpstack will not be updated!";
+    if( mIsSimulation && !ui->checkSimulationSyncDevices->isChecked() ) {
+        qWarning() << "Devices sync disabled in simulation. Chirpstack will not be updated!";
         return true;
     }
 

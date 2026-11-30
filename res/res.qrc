@@ -55,5 +55,6 @@
         <file>bluetooth-signal-3.svg</file>
         <file>bluetooth-signal-2.svg</file>
         <file>bluetooth-signal-1.svg</file>
+        <file>zzz.svg</file>
     </qresource>
 </RCC>

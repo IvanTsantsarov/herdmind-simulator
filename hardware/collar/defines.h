@@ -15,6 +15,9 @@
 #define LORA_ADDR_HEX_LEN 8
 #define LORA_NAME_MAX_LEN 32
 
+#define BLE_ADDR_LEN 6
+#define BLE_ADDR_STR_LEN (BLE_ADDR_LEN*2 -1)
+
 #define CLI_CMD_SIZE 7
 #define CLI_CMD_MIN_SIZE 2
 

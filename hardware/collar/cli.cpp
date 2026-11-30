@@ -300,7 +300,8 @@ bool CLI::execute()
                         mCollar->akeyHex() + CLI_CMD_PARAMS_DM +
                         mCollar->nkeyHex() + CLI_CMD_PARAMS_DM +
                         mCollar->addrHex() + CLI_CMD_PARAMS_DM +
-                        mCollar->fport() );
+                        mCollar->fport() + CLI_CMD_PARAMS_DM +
+                        Collar::getBleAddress() );
         break;
     }
 

@@ -537,6 +537,8 @@ void ledcChangeFrequency(int pin, int freq, uint8_t resolution);
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
+#define ESP_MAC_BT 0
+
 namespace NIMBLE_PROPERTY {
 enum {
     NOTIFY = 1,
@@ -600,6 +602,11 @@ public:
     void disconnect(uint16_t connHadle);
 };
 
+class NimBLEAddress {
+public:
+    std::string toString(){ return std::string("00:00:00:00:00:00"); }
+};
+
 class NimBLEDevice {
     static QList<NimBLEAdvertising*> mAdverts;
     static QList<NimBLEServer*> mServers;
@@ -607,6 +614,7 @@ public:
     static void init(const char* deviceName){ };
     static NimBLEAdvertising* getAdvertising(){ return new NimBLEAdvertising; }
     static NimBLEServer* createServer(){ return new NimBLEServer; }
+    static NimBLEAddress getAddress(){ return NimBLEAddress(); }
     static void deinit(bool is);
 };
 

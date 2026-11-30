@@ -226,13 +226,15 @@ public:
     Collar( Animal* animal, bool isSimulation,
            const QByteArray &devEUI = QByteArray(),
            const QByteArray& appKey = QByteArray(),
-           const QByteArray& nwkKey = QByteArray() );
+           const QByteArray& nwkKey = QByteArray(),
+           const QString& addrBT = QString() );
 
     Collar(QString animalName, bool isMale,
            const QByteArray& devEUI,
            const QByteArray& appKey,
            const QByteArray& nwkKey ,
-           const QByteArray& addrHex);
+           const QByteArray& addrHex,
+           const QString &addrBT);
 
 
     Protocol::Collar getPackageOut();
@@ -312,6 +314,7 @@ public:
     void onBleDisconnect(String str);
 
     String getMemInfo();
+    static String getBleAddress();
 };
 
 
