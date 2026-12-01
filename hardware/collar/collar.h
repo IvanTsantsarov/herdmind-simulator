@@ -202,15 +202,16 @@ class Collar : public LoraDevHW
 
     void sendEvent(Protocol::Collar::Event event, uint32_t value);
 
-    void onMainBtn(int64_t msecPress);
+    void onMainBtn();
 
     void commonConstructor();
     void updateMaster();
     void updateCommunications();
 
-    void updateScreen(bool isIncrement = false);
-    void updateScreenProduct(bool isFlush = true);
-    void updateScreenInfo(bool isFlush = true);
+    void screenUpdate(bool isIncrement = false);
+    void screenUpdateProduct(bool isFlush = true);
+    void screenUpdateInfo(bool isFlush = true);
+    void screenSleep();
 
 
     enum struct UpdateInterval{

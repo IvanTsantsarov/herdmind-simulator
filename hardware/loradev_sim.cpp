@@ -117,12 +117,12 @@ void LoraDevSim::onTimerStart()
     connect( &mTimerUpdate, &QTimer::timeout, this, &LoraDevSim::onTimerUpdate );
     mTimerUpdate.start(mUpdateInterval);
 
-    onSetup();
+    setup();
 }
 
 void LoraDevSim::onTimerUpdate()
 {
-    onUpdate();
+    update();
 
     mSendingDelay += mUpdateInterval;
 

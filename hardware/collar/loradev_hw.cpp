@@ -106,6 +106,7 @@ String reset_reason_string(int reason) {
 }
 
 void LoraDevHW::onSetup() {
+
     uint8_t mac[6] = {0};
 
     if( isWakingUp() ) {

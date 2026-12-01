@@ -18,7 +18,7 @@ class DevManager;
 class LoraDevSim;
 class QLineEdit;
 
-#define RESPONCE_COLOR_NORMAL QColor(80, 80, 80)
+#define RESPONCE_COLOR_NORMAL QColor(180, 180, 80)
 #define RESPONCE_COLOR_ERROR QColor(250, 0, 0)
 #define RESPONCE_COLOR_WARNING QColor(250, 250, 0)
 #define RESPONCE_COLOR_SUCESS QColor(0, 0, 250)

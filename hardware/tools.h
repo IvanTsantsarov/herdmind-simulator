@@ -359,6 +359,7 @@ public:
     Altitude altitude;
 
     void encode(char c) {
+        location.mIsUpdated = false;
         if( mBufferPos < GPS_MAX_BUFFER_SIZE) {
             mBuffer[mBufferPos++] = c;
             mBuffer[mBufferPos] = 0;

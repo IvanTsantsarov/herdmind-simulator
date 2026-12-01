@@ -228,7 +228,7 @@ void DialogCollarSim::processSerialInput()
         break;
     }
     case CLI::Cmd::NONE:
-        addOutput(QString("Invalid command:%1").arg(respFull), RESPONCE_COLOR_ERROR);
+        addOutput(QString("[CLI]Invalid command:%1").arg(respFull), RESPONCE_COLOR_ERROR);
         break;
     default:
         addOutput(tail, RESPONCE_COLOR_CMD);

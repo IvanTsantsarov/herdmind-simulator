@@ -25,4 +25,12 @@
 extern bool gIsDbg;
 extern void gPrintDbg(const String &str);
 extern void gPrintDbg(const char* str);
+extern void gPrintDbgStep(const char *add);
 #define DBG(__str__) gPrintDbg(__str__)
+
+
+#if(1)
+    #define DBG_STEP(__str__) gPrintDbgStep(#__str__);
+#else
+    #define DBG_STEP(__str__)
+#endif

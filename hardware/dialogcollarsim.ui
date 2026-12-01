@@ -1090,7 +1090,7 @@
             </sizepolicy>
            </property>
            <property name="toolTip">
-            <string>Network key</string>
+            <string>LoraWAN Address</string>
            </property>
            <property name="readOnly">
             <bool>false</bool>
@@ -1099,6 +1099,9 @@
          </item>
          <item>
           <widget class="QCheckBox" name="checkFPort">
+           <property name="toolTip">
+            <string>Edit LoraWAN Port</string>
+           </property>
            <property name="text">
             <string>FPort</string>
            </property>
@@ -1114,6 +1117,9 @@
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
+           </property>
+           <property name="toolTip">
+            <string>LoraWAN Port</string>
            </property>
           </widget>
          </item>
@@ -1194,7 +1200,7 @@
        <item row="6" column="0">
         <widget class="QCheckBox" name="checkAddr">
          <property name="toolTip">
-          <string>Edit address</string>
+          <string>Edit LoraWAN Address</string>
          </property>
          <property name="text">
           <string>Addr</string>

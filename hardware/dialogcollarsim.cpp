@@ -146,8 +146,10 @@ DialogCollarSim::DialogCollarSim(QSettings& env, DevManager* dm, QWidget *parent
     QPalette p = ui->editOutput->palette();
 
     p.setColor(QPalette::Base, Qt::black); // BG
+    p.setColor(QPalette::Text, Qt::lightGray); // text
     ui->editOutput->setPalette(p);
     ui->editOutput->setTextBackgroundColor(Qt::black);
+
 
     QFont fnt = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     ui->editOutput->setFont( fnt );
@@ -305,12 +307,12 @@ void ScreenWidget::paintEvent(QPaintEvent *event)
 void DialogCollarSim::on_btnMain_pressed()
 {
     if( mMirror ) {
-        mMirror->onMainBtn(0);
+        mMirror->onMainBtn();
         return;
     }
 
     if( mAnimal) {
-        mAnimal->collar()->onMainBtn(0);
+        mAnimal->collar()->onMainBtn();
         return;
     }
 }

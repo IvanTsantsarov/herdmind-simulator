@@ -330,7 +330,7 @@ void String::replace(char what, char with)
 /// Serial port emulation
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define SERIAL_RETURN_IF_OFF(__operation__)     if( !mIsOn ) { qWarning() << "Serial" << __operation__ <<", but it's off."; return; }
+#define SERIAL_RETURN_IF_OFF(__operation__)     if( !mIsOn ) { qDebug() << "Serial '" << __operation__ <<"', but it's off."; return; }
 
 uint SoftwareSerial::available()
 {
@@ -443,8 +443,7 @@ bool SoftwareSerial::operator !()
 
 void TinyGPSPlus::Location::update(char *buffer)
 {
-
-    // mIsUpdated = true;
+    mIsUpdated = false;
 }
 
 void TinyGPSPlus::clear()

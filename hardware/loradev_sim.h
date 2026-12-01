@@ -187,9 +187,10 @@ public:
 
     static inline int bootCount(){ return 0; }
 
-    void onSetup(){}; // On regular sensors setup
-    void onUpdate(){ }; // On regular sensors update
+    virtual void setup() = 0; // On regular sensors setup
+    virtual void update() = 0; // On regular sensors update
     virtual void onSend() = 0; // On timeout for sending
+    virtual void onSetup(){}; // On setup
     virtual void onReceive(uint8_t* data, uint32_t size) = 0; // data receiving
     void updateLastSeen();
 

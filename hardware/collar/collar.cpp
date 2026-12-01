@@ -167,6 +167,10 @@ Collar::~Collar()
 
 void Collar::sendStats()
 {
+#ifdef ONPC
+    return;
+#endif
+
     if( !mIsStats ) {
         return;
     }
@@ -184,7 +188,7 @@ bool Collar::gotoBed()
     mState.set( State::Sleep, mSleepIntervalMsec );
     if( !isDeepSleep() ) {
         DBG(String("Light sleep for:") + mSleepIntervalMsec);
-        mScreen->sleep();
+        screenSleep();
         return true;
     }
 
@@ -406,6 +410,7 @@ String Collar::dateTime()
 
 void Collar::setup()
 {
+
     mState.set( isWakingUp() ? State::SetupWake : State::SetupBoot );
 
     mSerialCmd->setup();
@@ -442,7 +447,7 @@ void Collar::setup()
     }
 }
 
-void Collar::updateScreenProduct(bool isFlush)
+void Collar::screenUpdateProduct(bool isFlush)
 {
     // Clear the internal buffer
     mScreen->clear();
@@ -472,7 +477,7 @@ void Collar::updateScreenProduct(bool isFlush)
 }
 
 
-void Collar::updateScreenInfo(bool isFlush)
+void Collar::screenUpdateInfo(bool isFlush)
 {
     mScreen->clear();
 
@@ -536,6 +541,31 @@ void Collar::updateScreenInfo(bool isFlush)
     DBG("Screen NORMAL updated.");
 }
 
+void Collar::screenUpdate(bool isIncrement)
+{
+    if( isIncrement ) {
+        incrementScreenMode();
+    }
+
+    switch(mScreenMode) {
+    case ScreenMode::Product: screenUpdateProduct(); break;
+    case ScreenMode::Info: screenUpdateInfo(); break;
+    default: break;
+    }
+
+#ifdef ONPC
+    mScreen->flush();
+#endif
+}
+
+void Collar::screenSleep()
+{
+    mScreenMode = ScreenMode::Product;
+    mScreen->sleep();
+}
+
+
+
 void Collar::onBleConnect(String str)
 {
     mSound->play("A5C5E5", 200); // plays connect sound
@@ -556,10 +586,20 @@ void onBleEvent(Ble::EventContex* ctx)
     }
 }
 
-void Collar::onMainBtn(int64_t msecPress) {
+void Collar::onMainBtn()
+{
+    if( mScreen->isSleeping()) {
+        mScreen->wakeup();
+        mScreenMode = ScreenMode::Product;
+        screenUpdate();
+    }else {
+        screenUpdate(true);
+    }
 
-    mScreen->wakeup();
+    mSound->play("B5F6", 50); // plays chirp sound
+    DBG("[Collar] Screen wake up.");
 
+    // if not deep sleeping - return last state
     if( mState.isSleep() ) {
         mState.setPrev();
     }
@@ -577,30 +617,15 @@ void Collar::update()
     mState.tick();
 
     if( !mScreen->isSleeping() && (mScreen->msecWake() > SCREEN_AWAKE_MSEC_MAX) ) {
-        mScreen->sleep();
+        screenSleep();
     }
 
     updateCommunications();
 
     if( mBtnMain->update() ) {
-        mScreen->wakeup();
-
-        if( mScreen->isSleeping()) {
-            mScreenMode = ScreenMode::Product;
-            updateScreen();
-        }else {
-            updateScreen(true);
-        }
-        mSound->play("B5F6", 50); // plays chirp sound
-        DBG("[Collar] Screen wake up.");
-
-        // if not deep sleeping - return last state
-        if( mState.isSleep() ) {
-            mState.setPrev();
-        }
+        onMainBtn();
     }else {
         if( mBtnMain->isDown() && mBtnMain->isCurrentlyDown() && (mBtnMain->interval() > COLLAR_MAIN_BTN_BLE_INTERVAL) ) {
-            DBG("[Collar] Turning Bluetooth on..");
             if( !mBle->isOn() ) {
                 mBle->on(animalName(), onBleEvent, this);
                 mSound->play("A5F5G5", 100);
@@ -615,7 +640,6 @@ void Collar::update()
     }else
     if( mState.isSleep() ) {
         if( mState.isFinished() ) {
-            DBG("[Collar]Light sleep finished.");
             mState.set(State::UpdateMaster);
         }else {
             delay(100);
@@ -651,7 +675,7 @@ void Collar::updateMaster()
         {
             mLed->hwOn();
 
-            updateScreen();
+            screenUpdate();
 
             if( !mIsSignalGPS ) {
                 DBG( String("GPS signal arrived in ") + mState.elapsedSec() + " sec" );
@@ -675,8 +699,12 @@ void Collar::updateMaster()
             // once again
             updateCommunications();
 
-            mLed->hwOff();
-            gotoBed();
+            // if screen is not sleeping
+            // go to bed
+            if( mScreen->isSleeping() ){
+                mLed->hwOff();
+                gotoBed();
+            }
         }
     }
 }
@@ -685,19 +713,6 @@ void Collar::updateCommunications()
 {
     mSerialCmd->update();
     mBleCmd->update();
-}
-
-void Collar::updateScreen(bool isIncrement)
-{
-    if( isIncrement ) {
-        incrementScreenMode();
-    }
-
-    switch(mScreenMode) {
-    case ScreenMode::Product: updateScreenProduct(); break;
-    case ScreenMode::Info: updateScreenInfo(); break;
-    default: break;
-    }
 }
 
 

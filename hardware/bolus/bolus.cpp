@@ -24,7 +24,7 @@ Bolus::Bolus(   Animal *animal, bool isSimulation,
     init();
 }
 
-void Bolus::onUpdate()
+void Bolus::update()
 {
     process();
 }
@@ -60,7 +60,7 @@ void Bolus::init()
     mAccel = new Accel();
 }
 
-void Bolus::onSetup()
+void Bolus::setup()
 {
 
 }

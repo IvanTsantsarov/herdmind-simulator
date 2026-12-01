@@ -586,6 +586,8 @@ void CLI::skipAvailable()
     }
 }
 
+int gDbgStep = 0;
+
 // Static debug info flag
 bool gIsDbg = true;
 
@@ -597,4 +599,10 @@ void gPrintDbg(const String &str) {
 
 void gPrintDbg(const char* chars) {
     gPrintDbg(String(chars));
+}
+
+void gPrintDbgStep(const char* add)
+{
+    gPrintDbg(String(" Step: ") + gDbgStep + " " + add);
+    gDbgStep ++;
 }

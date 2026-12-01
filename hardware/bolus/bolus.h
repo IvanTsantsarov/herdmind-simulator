@@ -49,9 +49,10 @@ public:
           const QByteArray &devEUI = QByteArray(),
           const QByteArray& appKey = QByteArray());
 
-    void onSetup();
-    void onUpdate();
+    void setup();
+    void update();
     void onSend();
+    void onSetup(){};
     void onReceive(uint8_t* data, uint32_t size){};
 #else
     Bolus();
