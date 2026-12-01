@@ -541,6 +541,7 @@ void Collar::screenUpdateInfo(bool isFlush)
     DBG("Screen NORMAL updated.");
 }
 
+
 void Collar::screenUpdate(bool isIncrement)
 {
     if( isIncrement ) {
@@ -612,13 +613,12 @@ void Collar::onMainBtn()
 ////////////////////////////////////////////////////////////////////////
 ///
 
+
 void Collar::update()
 {
     mState.tick();
 
-    if( !mScreen->isSleeping() && (mScreen->msecWake() > SCREEN_AWAKE_MSEC_MAX) ) {
-        screenSleep();
-    }
+    screenUpdateSleep();
 
     updateCommunications();
 
@@ -641,6 +641,7 @@ void Collar::update()
     if( mState.isSleep() ) {
         if( mState.isFinished() ) {
             mState.set(State::UpdateMaster);
+            mIsPositionUpdated = false;
         }else {
             delay(100);
             return;
@@ -666,9 +667,24 @@ void Collar::update()
 
 }
 
+bool Collar::screenUpdateSleep()
+{
+    if( !mScreen->isSleeping() && (mScreen->msecWake() > SCREEN_AWAKE_MSEC_MAX) ) {
+        screenSleep();
+        return true;
+    }
+    return false;
+}
+
 
 void Collar::updateMaster()
 {
+    if( mIsPositionUpdated ) {
+        if( mScreen->isSleeping() ) {
+            mLed->hwOff();
+            gotoBed();
+        }
+    }else
     if( mGPS->isConnection() )
     {
         if( mGPS->isReady() )
@@ -699,14 +715,11 @@ void Collar::updateMaster()
             // once again
             updateCommunications();
 
-            // if screen is not sleeping
-            // go to bed
-            if( mScreen->isSleeping() ){
-                mLed->hwOff();
-                gotoBed();
-            }
+            mIsPositionUpdated = true;
         }
     }
+
+
 }
 
 void Collar::updateCommunications()

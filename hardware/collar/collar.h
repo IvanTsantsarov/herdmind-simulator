@@ -135,6 +135,7 @@ class Collar : public LoraDevHW
     int64_t mSendIntervalMsec = 30000;
     int64_t mSecWakeInterval = 30;
     int64_t mSleepIntervalMsec = 60000;
+    bool mIsPositionUpdated = false;
 
     State mState;
 
@@ -211,6 +212,7 @@ class Collar : public LoraDevHW
     void screenUpdate(bool isIncrement = false);
     void screenUpdateProduct(bool isFlush = true);
     void screenUpdateInfo(bool isFlush = true);
+    bool screenUpdateSleep();
     void screenSleep();
 
 
