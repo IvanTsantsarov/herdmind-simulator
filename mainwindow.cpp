@@ -150,6 +150,8 @@ MainWindow::MainWindow(bool isSim, QSettings &env, QSettings &settings, QWidget 
 
     ui->radioAnimalsCount->setChecked(!isSim);
     ui->radioAnimalsPercentage->setChecked(isSim);
+
+    playSoundRes("start.ogg");
 }
 
 MainWindow::~MainWindow()

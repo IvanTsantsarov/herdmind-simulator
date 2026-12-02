@@ -62,5 +62,8 @@
         <file>done2.mp3</file>
         <file>error.mp3</file>
         <file>tick.mp3</file>
+        <file>cut.mp3</file>
+        <file>start.mp3</file>
+        <file>start.ogg</file>
     </qresource>
 </RCC>

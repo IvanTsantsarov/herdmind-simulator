@@ -174,6 +174,7 @@ DISTFILES += \
     res/battery_80.png \
     res/battery_no.pixil \
     res/battery_no.png \
+    res/cut.mp3 \
     res/environment.ini \
     res/lora.png \
     res/radar.svg \
@@ -185,6 +186,7 @@ DISTFILES += \
     res/set-clock.svg \
     res/settings.ini \
     res/settings_external.ini \
+    res/start.mp3 \
     res/tower.pixil \
     res/tower.png \
     trash.txt

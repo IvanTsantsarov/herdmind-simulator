@@ -25,7 +25,12 @@ HerdMind Simulator is a Qt/C++ desktop application for developing and testing He
 - OpenSSL crypto library (`-lcrypto`)
 - A supported desktop environment for the Qt GUI
 
-The `.pro` file is `HerdmindSimulator.pro`. The project uses `ONPC` as a qmake define for the desktop build.
+- The `.pro` file is `HerdmindSimulator.pro`. The project uses `ONPC` as a qmake define for the desktop build.
+
+- Install libraries for PC linux sound support
+```bash
+sudo apt install qt6-multimedia-dev libqt6multimedia6 gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
+```
 
 ### ChirpStack stack
 
