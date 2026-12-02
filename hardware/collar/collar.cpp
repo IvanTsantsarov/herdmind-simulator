@@ -419,6 +419,8 @@ void Collar::setup()
 
     mScreen->setup();
 
+    screenSet();
+
     mSound->setup();
 
     mGPS->setup(isWakingUp());
@@ -534,6 +536,12 @@ void Collar::screenUpdateInfo(bool isFlush)
         mScreen->drawArray( 3*FONT_CX + 32, 4*FONT_CY + 1, 24, 12, battery_no_24x12);
     }
 
+    if( mBle->isOn() ) {
+        // Draw bluetooth icon
+        mScreen->drawArray( 3*FONT_CX + 32 + 26 + 5*FONT_CX, 4*FONT_CY + 1, 14, 12, mBle->isConnected() ? ble_conn_14x12 : ble_14x12);
+    }
+
+
     if( isFlush ) {
         mScreen->flush();
     }
@@ -541,6 +549,13 @@ void Collar::screenUpdateInfo(bool isFlush)
     DBG("Screen NORMAL updated.");
 }
 
+
+void Collar::screenSet(ScreenMode mode)
+{
+    mScreen->wakeup();
+    mScreenMode = mode;
+    screenUpdate(false);
+}
 
 void Collar::screenUpdate(bool isIncrement)
 {
@@ -569,11 +584,13 @@ void Collar::screenSleep()
 
 void Collar::onBleConnect(String str)
 {
+    screenUpdate(false);
     mSound->play("A5C5E5", 200); // plays connect sound
 }
 
 void Collar::onBleDisconnect(String str)
 {
+    screenUpdate(false);
     mSound->play("E5C5A5", 200); // plays disconnect sound
 }
 
@@ -622,6 +639,8 @@ void Collar::update()
 
     updateCommunications();
 
+    mBle->update();
+
     if( mBtnMain->update() ) {
         onMainBtn();
     }else {
@@ -629,7 +648,9 @@ void Collar::update()
             if( !mBle->isOn() ) {
                 mBle->on(animalName(), onBleEvent, this);
                 mSound->play("A5F5G5", 100);
+                screenSet(ScreenMode::Info);
             }else {
+                mBle->idleReset();
                 mSound->play("A5", 500);
             }
         }

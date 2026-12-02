@@ -1,4 +1,4 @@
-QT       += core gui widgets positioning network mqtt serialport bluetooth
+QT       += core gui widgets positioning network mqtt serialport bluetooth multimedia
 
 CONFIG += c++17
 
@@ -72,6 +72,7 @@ SOURCES += \
     mainwindow.cpp \
     mainwindow_simulation.cpp \
     meadow.cpp \
+    media.cpp \
     mqtt.cpp \
     network.cpp \
     os.cpp \
@@ -133,6 +134,7 @@ HEADERS += \
     macros_str.h \
     mainwindow.h \
     meadow.h \
+    media.h \
     mqtt.h \
     network.h \
     os.h \

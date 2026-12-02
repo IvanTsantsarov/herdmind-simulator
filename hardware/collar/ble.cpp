@@ -1,5 +1,6 @@
 #include "ble.h"
 
+
 String Ble::getAddress()
 {
     uint8_t mac[6];
@@ -17,8 +18,6 @@ void Ble::on(const char *deviceName, BleEventCallback callback, Collar* collar) 
     if (mIsOn) {
         return;
     }
-
-    mOnMsec = millis();
 
     NimBLEDevice::init(deviceName);
 
@@ -46,7 +45,7 @@ void Ble::on(const char *deviceName, BleEventCallback callback, Collar* collar) 
     mIsOn = true;
     DBG(String("[Ble]Advertising started as <") + deviceName + ">");
 
-    mOnMsec = millis();
+    idleReset();
 }
 
 void Ble::off() {
@@ -66,15 +65,19 @@ void Ble::off() {
     mIsOn = false;
     mIsConnected = false;
     mIsReceived = false;
-    mOnMsec = 0;
+    mIdleStartMsec = 0;
 
     DBG("[Ble]Stopped");
 }
 
 bool Ble::update()
 {
-    if( !isOn() || !mIsReceived ) {
+    if( !isOn() ) {
         return false;
+    }
+
+    if( !mIsReceived && (idleMsec() > BLE_IDLE_MAX_INTERVAL_MSEC) ) {
+        off();
     }
 
     mBuffer += mIncoming;
@@ -99,9 +102,14 @@ char Ble::read()
     return mBuffer[mBufferPos++];
 }
 
-int64_t Ble::onMsec()
+void Ble::idleReset()
 {
-    return millis() - mOnMsec;
+    mIdleStartMsec = millis();
+}
+
+int64_t Ble::idleMsec()
+{
+    return millis() - mIdleStartMsec;
 }
 
 void Ble::send(const String &message)
@@ -127,6 +135,7 @@ void Ble::ServerCallbacks::onConnect(NimBLEServer *, NimBLEConnInfo &info)
 {
     mOwner->mConnectionHandle = info.getConnHandle();
     mOwner->mIsConnected = true;
+    mOwner->idleReset();
     DBG("[Ble]Client connected");
 
     if( mCallback ) {
@@ -140,6 +149,7 @@ void Ble::ServerCallbacks::onConnect(NimBLEServer *, NimBLEConnInfo &info)
 
 void Ble::ServerCallbacks::onDisconnect(NimBLEServer *, NimBLEConnInfo &info, int) {
     mOwner->mIsConnected = false;
+    mOwner->idleReset();
     DBG("[Ble]Client disconnected");
 
     if( mCallback ) {
@@ -157,4 +167,5 @@ void Ble::RxCallbacks::onWrite(NimBLECharacteristic *characteristic, NimBLEConnI
     std::string value = characteristic->getValue();
     mOwner->mIncoming = String(value.c_str());
     mOwner->mIsReceived = true;
+    mOwner->idleReset();
 }

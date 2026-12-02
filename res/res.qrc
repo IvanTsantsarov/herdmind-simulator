@@ -56,5 +56,11 @@
         <file>bluetooth-signal-2.svg</file>
         <file>bluetooth-signal-1.svg</file>
         <file>zzz.svg</file>
+        <file>ble.png</file>
+        <file>flash.mp3</file>
+        <file>done.mp3</file>
+        <file>done2.mp3</file>
+        <file>error.mp3</file>
+        <file>tick.mp3</file>
     </qresource>
 </RCC>

@@ -222,6 +222,8 @@ private slots:
 
     void on_btnGenAddrBT_clicked();
 
+    void on_checkDeepSleepEnabled_toggled(bool checked);
+
 private:
     Ui::DialogCollarSim *ui;
 };

@@ -209,6 +209,7 @@ class Collar : public LoraDevHW
     void updateMaster();
     void updateCommunications();
 
+    void screenSet(ScreenMode mode = ScreenMode::Product);
     void screenUpdate(bool isIncrement = false);
     void screenUpdateProduct(bool isFlush = true);
     void screenUpdateInfo(bool isFlush = true);

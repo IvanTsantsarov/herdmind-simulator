@@ -23,6 +23,7 @@
 #include "dialogregisteranimal.h"
 #include "dialogsettings.h"
 #include "hardware/dialogcollarsim.h"
+#include "media.h"
 
 #define TABLE_COLS_COUNT 3
 #define REMINDER_DELAY 3000
@@ -37,6 +38,8 @@ MainWindow::MainWindow(bool isSim, QSettings &env, QSettings &settings, QWidget 
     gMainWindow = this;
 
     ui->setupUi(this);
+
+    mMedia = new Media(this);
 
     setWindowTitle(mIsSimulation ? "Herdmind Simulation" : "Herdmind real");
 
@@ -841,6 +844,11 @@ bool MainWindow::storeHerd()
     reload();
 
     return true;
+}
+
+bool MainWindow::playSoundRes(const QString &path)
+{
+    return mMedia->playSoundRes(path);
 }
 
 void MainWindow::on_spinFemalesCount_valueChanged(int)

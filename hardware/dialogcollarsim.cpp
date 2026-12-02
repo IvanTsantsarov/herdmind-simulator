@@ -664,7 +664,9 @@ void DialogCollarSim::on_btnBuild_clicked()
 
     connect(process, &ProcessShell::onFinished, this, [this](bool isError) {
         if( isError ) {
+            gMainWindow->playSoundRes("error.mp3");
         }else {
+            gMainWindow->playSoundRes("done2.mp3");
             addOutput("Build finished!", RESPONCE_COLOR_SUCESS);
         }
     });
@@ -704,8 +706,10 @@ void DialogCollarSim::on_btnFlash_clicked()
 
     connect(process, &ProcessShell::onFinished, this, [this](bool isError) {
         if( isError ) {
+            gMainWindow->playSoundRes("error.mp3");
             qCritical() << "Flashing error!";
         }else {
+            gMainWindow->playSoundRes("flash.mp3");
             addOutput("Flash finished!", RESPONCE_COLOR_SUCESS);
         }
     });
@@ -812,5 +816,11 @@ void DialogCollarSim::on_btnGenAddrBT_clicked()
 {
     QByteArray ba = SimTools::genHex(BLE_ADDR_LEN, ':');
     ui->editAddrBT->setText(ba.toUpper());
+}
+
+
+void DialogCollarSim::on_checkDeepSleepEnabled_toggled(bool checked)
+{
+    sendToSerial( checked? "sleep 1": "sleep 0" );
 }
 

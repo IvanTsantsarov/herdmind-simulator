@@ -26,6 +26,7 @@ class DialogConsole;
 class DialogDeviceMsg;
 class DialogCollarSim;
 class DialogSettings;
+class Media;
 
 class MainWindow : public QMainWindow
 {
@@ -42,6 +43,7 @@ class MainWindow : public QMainWindow
     QTimer* mReminder = nullptr;
     Network* mNetwork = nullptr;
     DevManager* mDevManager = nullptr;
+    Media* mMedia = nullptr;
 
     DialogConsole* mConsole = nullptr;
     DialogDeviceMsg* mDevMsg = nullptr;
@@ -98,6 +100,7 @@ public:
     void reload();
     bool storeHerd();
     DialogCollarSim* dlgCollar(){ return mDlgCollar; }
+    bool playSoundRes(const QString& path);
 
 
 protected:

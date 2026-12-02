@@ -16,5 +16,7 @@ extern uint8_t battery_100_24x12[];
 extern uint8_t battery_no_24x12[];
 extern uint8_t male_12x12[];
 extern uint8_t female_12x12[];
+extern uint8_t ble_14x12[];
+extern uint8_t ble_conn_14x12[];
 
 #endif // RES_H

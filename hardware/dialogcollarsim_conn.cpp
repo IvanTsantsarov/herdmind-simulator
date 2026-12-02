@@ -260,8 +260,6 @@ void DialogCollarSim::on_checkConnectUSB_toggled(bool checked)
         return;
     }
 
-    ui->radioConnectionBT->setEnabled(!checked);
-
     if( checked ) {
         QString portName = ui->comboPorts->currentText();
         uint32_t baudrate = ui->comboBaudrate->currentText().toInt();
@@ -286,10 +284,7 @@ void DialogCollarSim::on_checkConnectUSB_toggled(bool checked)
         log = QString("Port %1 open").arg(portName);
         addOutput( log, RESPONCE_COLOR_SUCESS );
         sendToSerial("info", true);
-        if( !ui->checkDeepSleepEnabled->isChecked() ) {
-            sendToSerial("sleep 0", true);
-        }
-
+        sendToSerial( ui->checkDeepSleepEnabled->isChecked() ? "sleep 1": "sleep 0" );
     }else {
         if( !mPort.isOpen() ) {
             mIsOpeningPort = false;
@@ -396,8 +391,6 @@ void DialogCollarSim::on_checkScanBT_toggled(bool checked)
 
 void DialogCollarSim::on_checkConnectBT_toggled(bool checked)
 {
-    ui->radioConnectionUSB->setEnabled(!checked);
-
     if( !checked ){
         return ;
     }

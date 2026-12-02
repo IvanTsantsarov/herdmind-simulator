@@ -4,12 +4,15 @@
 
 #include "defines.h"
 
+
+#define BLE_IDLE_MAX_INTERVAL_MSEC 30000
 #define BLE_ADDRESS_BYTES_COUNT 6
 #define BLE_ADDRESS_STRING_SIZE (BLE_ADDRESS_BYTES_COUNT * 3 - 1)
 
 class Collar;
 
 class Ble {
+    friend class ServerCallbacks;
 
 public:
     enum struct Event
@@ -30,10 +33,11 @@ public:
 
 
 private:
-    int64_t mOnMsec = 0;
+    int64_t mIdleStartMsec = 0;
     String mBuffer;
     int mBufferLen = 0;
     int mBufferPos = 0;
+
 
     class ServerCallbacks : public NimBLEServerCallbacks {
 
@@ -88,13 +92,12 @@ public:
     bool available(){ return mBuffer.length() > mBufferPos; }
     char read();
 
-    int64_t onMsec();
+    void idleReset();
+    int64_t idleMsec();
 
     // The phone must subscribe to TX notifications to receive this.
     void send(const String& message);
 
-    bool isConnected() const {
-        return mIsConnected;
-    }
+    inline bool isConnected() const { return mIsConnected; }
 };
 
