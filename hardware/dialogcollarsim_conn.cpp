@@ -371,12 +371,6 @@ void DialogCollarSim::sendToSerial(const QString& msg, bool isRequest)
 ////////////////////////////////////////////////////////////////////////////////////
 /// Bluetooth
 ////////////////////////////////////////////////////////////////////////////////////
-void DialogCollarSim::on_radioConnectionBT_toggled(bool checked)
-{
-    ui->widgetBluetooth->setVisible(checked);
-    ui->widgetUSB->setVisible(!checked);
-}
-
 
 void DialogCollarSim::on_checkScanBT_toggled(bool checked)
 {

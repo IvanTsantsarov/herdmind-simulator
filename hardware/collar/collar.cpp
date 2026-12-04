@@ -14,7 +14,7 @@
 
 
 // initial deep sleep interval
-#define COLLAR_DEEP_SLEEP_INTERVAL 2*60000
+#define COLLAR_DEEP_SLEEP_INTERVAL (2*60000)
 
 // msec to wait while main btn is pressed to turn on the ble
 #define COLLAR_MAIN_BTN_BLE_INTERVAL 3000
@@ -704,7 +704,7 @@ bool Collar::screenUpdateSleep()
 void Collar::updateMaster()
 {
     if( mIsPositionUpdated ) {
-        if( mScreen->isSleeping() ) {
+        if( mScreen->isSleeping() && !mBle->isOn() ) {
             mLed->hwOff();
             gotoBed();
         }

@@ -3,6 +3,8 @@
 #include <QPainter>
 #include <QSerialPortInfo>
 #include <QFontDatabase>
+#include <QTextDocument>
+#include <QTextBlock>
 
 #include "hardware/collar/button.h"
 #include "hardware/collar/defines.h"
@@ -655,6 +657,10 @@ void DialogCollarSim::on_btnBuild_clicked()
 
     ProcessShell* process = gOS.runShellCmd("Arduino Build", "arduino-cli", args);
 
+    connect(process, &ProcessShell::onStarted, this, [this]() {
+        mState = Building;
+    });
+
     connect(process, &ProcessShell::onStdOut, this, [this](const QString& text) {
         SimTools::textEditAnsi(ui->editOutput, text);
     });
@@ -665,6 +671,7 @@ void DialogCollarSim::on_btnBuild_clicked()
     });
 
     connect(process, &ProcessShell::onFinished, this, [this](bool isError) {
+        mState = None;
         if( isError ) {
             gMainWindow->playSoundRes("error.mp3");
         }else {
@@ -696,9 +703,23 @@ void DialogCollarSim::on_btnFlash_clicked()
     };
 
     ProcessShell* process = gOS.runShellCmd("Arduino Flash", "arduino-cli", args);
+    ui->progressOutput->setValue(0);
+
+
+    connect(process, &ProcessShell::onStarted, this, [this]() {
+        mState = Flashing;
+    });
 
     connect(process, &ProcessShell::onStdOut, this, [this](const QString& text) {
-        SimTools::textEditAnsi(ui->editOutput, text);
+        if( text.startsWith("\rWriting at") ) {
+            int idx = text.indexOf(']') + 1;
+            QString str = text.mid( idx, text.indexOf('%') - idx ).trimmed();
+            ui->progressOutput->setValue(str.toFloat());
+        }else {
+            addOutput(text, RESPONCE_COLOR_NORMAL);
+        }
+
+        // SimTools::textEditAnsi(ui->editOutput, text);
     });
 
     connect(process, &ProcessShell::onStdErr, this, [this](const QString& text) {
@@ -707,6 +728,7 @@ void DialogCollarSim::on_btnFlash_clicked()
     });
 
     connect(process, &ProcessShell::onFinished, this, [this](bool isError) {
+        mState = None;
         if( isError ) {
             gMainWindow->playSoundRes("error.mp3");
             qCritical() << "Flashing error!";

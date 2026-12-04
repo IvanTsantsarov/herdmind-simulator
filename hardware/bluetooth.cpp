@@ -97,7 +97,8 @@ void BluetoothScanner::onScanFinished()
 void BluetoothScanner::onScanError(QBluetoothDeviceDiscoveryAgent::Error error)
 {
     emit newEvent(Event::ScanError, m_discoveryAgent->errorString());
-    qWarning() << "Bluetooth discovery error:" << error << "-" << m_discoveryAgent->errorString();
+    qCritical() << "Bluetooth discovery error:" << error << "-" << m_discoveryAgent->errorString();
+    qWarning() << "(Try to enable the device from the system menu.)";
 }
 
 

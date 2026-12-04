@@ -121,6 +121,14 @@ class DialogCollarSim : public QDialog
 
     int outputLinesCount();
 
+    enum State {
+        None = 0,
+        Building,
+        Flashing
+    };
+
+    State mState = None;
+
 public:
     explicit DialogCollarSim(QSettings &env, DevManager *dm, QWidget *parent = nullptr);
     void loadAnimals(QList<Animal*> animals);
@@ -195,8 +203,6 @@ private slots:
     void on_btnSetDateTime_clicked();
 
     void on_refresh();
-
-    void on_radioConnectionBT_toggled(bool checked);
 
     void on_checkScanBT_toggled(bool checked);
 
