@@ -151,7 +151,7 @@ MainWindow::MainWindow(bool isSim, QSettings &env, QSettings &settings, QWidget 
     ui->radioAnimalsCount->setChecked(!isSim);
     ui->radioAnimalsPercentage->setChecked(isSim);
 
-    playSoundRes("start.ogg");
+    playSoundRes("start.mp3");
 }
 
 MainWindow::~MainWindow()
@@ -846,6 +846,11 @@ bool MainWindow::storeHerd()
     reload();
 
     return true;
+}
+
+bool MainWindow::playSound(const QString &path)
+{
+    return mMedia->playSound(path);
 }
 
 bool MainWindow::playSoundRes(const QString &path)

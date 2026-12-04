@@ -100,6 +100,7 @@ public:
     void reload();
     bool storeHerd();
     DialogCollarSim* dlgCollar(){ return mDlgCollar; }
+    bool playSound(const QString& path);
     bool playSoundRes(const QString& path);
 
 
