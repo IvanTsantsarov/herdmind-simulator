@@ -53,12 +53,28 @@ void Ble::off() {
         return;
     }
 
+    DBG_STEP("[BLE] stop advertising");
+    NimBLEDevice::stopAdvertising();
+
+    DBG_STEP("[BLE] disconnect");
     if (mServer != nullptr && mIsConnected) {
         mServer->disconnect(mConnectionHandle);
+
+        // Wait up to 1 second for onDisconnect callback to finish
+        unsigned long start = millis();
+        while (mIsConnected && (millis() - start < 1000)) {
+            delay(10);
+        }
     }
 
-    NimBLEDevice::deinit(true);
+    // Give the NimBLE host task a moment to finish internal cleanup
+    delay(50);
 
+    DBG_STEP("[BLE] deinit");
+    // Use false if you intend to call Ble::on() again later without rebooting!
+    NimBLEDevice::deinit(false);
+
+    DBG_STEP("[BLE] deinit finished");
     mServer = nullptr;
     mRxCharacteristic = nullptr;
     mTxCharacteristic = nullptr;
@@ -78,13 +94,14 @@ bool Ble::update()
 
     if( !mIsReceived && (idleMsec() > BLE_IDLE_MAX_INTERVAL_MSEC) ) {
         off();
+        return true;
     }
 
     mBuffer += mIncoming;
     mBufferLen = mBuffer.length();
     mIsReceived = false;
     mIncoming = "";
-    return true;
+    return false;
 }
 
 char Ble::read()

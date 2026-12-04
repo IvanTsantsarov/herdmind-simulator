@@ -617,5 +617,6 @@ public:
     static NimBLEServer* createServer(){ return new NimBLEServer; }
     static NimBLEAddress getAddress(){ return NimBLEAddress(); }
     static void deinit(bool is);
+    static void stopAdvertising(){};
 };
 
