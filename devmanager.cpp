@@ -520,6 +520,21 @@ LoraDevSim *DevManager::findByAddress(const QByteArray &address)
     return nullptr;
 }
 
+LoraDevSim *DevManager::findByAddressBT(const QString &address)
+{
+    if( address.isEmpty() ) {
+        return nullptr;
+    }
+
+    for( LoraDevSim* dev: mDevicesList) {
+        if( dev->addrBT() == address ) {
+            return dev;
+        }
+    }
+
+    return nullptr;
+}
+
 int DevManager::getDevicesFenceStatus(bool isOn)
 {
     int count = 0;

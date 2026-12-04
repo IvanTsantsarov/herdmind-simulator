@@ -2,6 +2,7 @@
 
 #include "../mainwindow.h"
 #include "dialogcollarsim.h"
+#include "devmanager.h"
 #include "ui_dialogcollarsim.h"
 #include "hardware/collar/cli.h"
 
@@ -424,8 +425,15 @@ void DialogCollarSim::onBluetoothEvent(BluetoothScanner::Event e, const QString 
             }
         }
 
+        LoraDevSim * dev = mDM->findByAddressBT(id);
+
+
         ui->comboDevicesBT->insertItem( i, name, rssi );
         ui->comboDevicesBT->setItemData(i, id, Qt::UserRole + 1);
+        if( dev ) {
+            ui->comboDevicesBT->setItemData(i, QBrush(Qt::green), Qt::ForegroundRole);
+        }
+
         ui->comboDevicesBT->setCurrentIndex(0);
 
         break;

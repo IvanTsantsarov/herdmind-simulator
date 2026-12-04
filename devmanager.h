@@ -104,6 +104,7 @@ public:
     bool addDevice(const QString& str, const QString& eui);
 
     LoraDevSim* findByAddress(const QByteArray &address );
+    LoraDevSim* findByAddressBT(const QString &address );
 
     int getDevicesFenceStatus(bool isOn);
 

@@ -308,8 +308,6 @@ void ScreenWidget::paintEvent(QPaintEvent *event)
 
 void DialogCollarSim::on_btnMain_pressed()
 {
-    gMainWindow->playSoundRes("cut.mp3");
-
     if( mMirror ) {
         mMirror->onMainBtn();
         return;

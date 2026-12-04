@@ -19,9 +19,9 @@ Media::Media(QObject *parent) : QObject(parent)
     qDebug() << "Default audio device:" << QMediaDevices::defaultAudioOutput().description();
     qDebug() << "Available outputs:" << QMediaDevices::audioOutputs().size();
 
-    connect(mPlayer, &QMediaPlayer::mediaStatusChanged, this, [](QMediaPlayer::MediaStatus status) {
-        qInfo() << "Multimedia status:" << status;
-    });
+//    connect(mPlayer, &QMediaPlayer::mediaStatusChanged, this, [](QMediaPlayer::MediaStatus status) {
+//        qInfo() << "Multimedia status:" << status;
+//    });
 
     connect( mPlayer, &QMediaPlayer::errorOccurred, this, [] (QMediaPlayer::Error error, const QString &errorString) {
         qCritical() << errorString;
@@ -50,13 +50,13 @@ bool Media::playSound(const QString &path)
         return false;
     }
 
-    qDebug() << "Media::playSound playing:" << url;
+//    qDebug() << "Media::playSound playing:" << url;
 
     mPlayer->setSource(url);
     mPlayer->play();
 
-    qDebug() << "Audio outputs count:" << QMediaDevices::audioOutputs().size();
-    qDebug() << "Default output:" << QMediaDevices::defaultAudioOutput().description();
+//    qDebug() << "Audio outputs count:" << QMediaDevices::audioOutputs().size();
+//    qDebug() << "Default output:" << QMediaDevices::defaultAudioOutput().description();
 
     connect(mPlayer, &QMediaPlayer::playbackStateChanged, this, [](QMediaPlayer::PlaybackState state) {
         qDebug() << "Playback state:" << state;

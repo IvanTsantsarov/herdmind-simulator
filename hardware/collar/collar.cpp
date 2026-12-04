@@ -639,10 +639,7 @@ void Collar::update()
 
     updateCommunications();
 
-    if( mBle->update() ) {
-        // ble timeout passed and it's off
-        mSound->play("G5F5A5", 100);
-    }
+    mBle->update();
 
     if( mBtnMain->update() ) {
         onMainBtn();
