@@ -1,4 +1,5 @@
 #include <QSerialPortInfo>
+#include <QListView>
 
 #include "../mainwindow.h"
 #include "dialogcollarsim.h"
@@ -431,10 +432,17 @@ void DialogCollarSim::onBluetoothEvent(BluetoothScanner::Event e, const QString 
         ui->comboDevicesBT->insertItem( i, name, rssi );
         ui->comboDevicesBT->setItemData(i, id, Qt::UserRole + 1);
         if( dev ) {
-            ui->comboDevicesBT->setItemData(i, QBrush(Qt::green), Qt::ForegroundRole);
+            ui->comboDevicesBT->setItemData(i, QBrush(Qt::darkBlue), Qt::ForegroundRole);
         }
 
         ui->comboDevicesBT->setCurrentIndex(0);
+
+        QListView *view = qobject_cast<QListView *>(ui->comboDevicesBT->view());
+        if(ui->checkCollarsBT->isChecked() ) {
+            if( view && !dev) {
+                view->setRowHidden(i, true);
+            }
+        }
 
         break;
     }

@@ -696,7 +696,7 @@
         <item>
          <widget class="QTabWidget" name="tabWidget">
           <property name="currentIndex">
-           <number>0</number>
+           <number>1</number>
           </property>
           <widget class="QWidget" name="tabUSB">
            <attribute name="icon">
@@ -1208,6 +1208,23 @@
              <layout class="QVBoxLayout" name="verticalLayout_7">
               <item>
                <layout class="QHBoxLayout" name="horizontalLayoutBluetooth">
+                <item>
+                 <widget class="QCheckBox" name="checkCollarsBT">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
+                  <property name="toolTip">
+                   <string>Show collars only</string>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                  <property name="icon">
+                   <iconset resource="../res/res.qrc">
+                    <normaloff>:/collar.svg</normaloff>:/collar.svg</iconset>
+                  </property>
+                 </widget>
+                </item>
                 <item>
                  <widget class="QComboBox" name="comboDevicesBT">
                   <property name="sizePolicy">

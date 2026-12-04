@@ -230,6 +230,8 @@ private slots:
 
     void on_checkDeepSleepEnabled_toggled(bool checked);
 
+    void on_checkCollarsBT_toggled(bool checked);
+
 private:
     Ui::DialogCollarSim *ui;
 };

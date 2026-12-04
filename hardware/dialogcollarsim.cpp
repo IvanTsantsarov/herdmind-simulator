@@ -5,6 +5,7 @@
 #include <QFontDatabase>
 #include <QTextDocument>
 #include <QTextBlock>
+#include <QListView>
 
 #include "hardware/collar/button.h"
 #include "hardware/collar/defines.h"
@@ -844,5 +845,20 @@ void DialogCollarSim::on_btnGenAddrBT_clicked()
 void DialogCollarSim::on_checkDeepSleepEnabled_toggled(bool checked)
 {
     sendToSerial( checked? "sleep 1": "sleep 0" );
+}
+
+
+void DialogCollarSim::on_checkCollarsBT_toggled(bool checked)
+{
+    QListView *view = qobject_cast<QListView *>(ui->comboDevicesBT->view());
+    for( auto i = 0; i < ui->comboDevicesBT->count(); i ++) {
+        QString id = ui->comboDevicesBT->itemData(i, Qt::UserRole + 1).toString();
+
+        if( !checked ) {
+            view->setRowHidden(i, false);
+        }else {
+            view->setRowHidden(i, nullptr == mDM->findByAddressBT(id) );
+        }
+    }
 }
 

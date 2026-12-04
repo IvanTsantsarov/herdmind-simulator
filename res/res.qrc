@@ -65,5 +65,6 @@
         <file>cut.mp3</file>
         <file>start.mp3</file>
         <file>start.ogg</file>
+        <file>collar.svg</file>
     </qresource>
 </RCC>
