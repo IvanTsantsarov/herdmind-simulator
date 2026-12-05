@@ -57,14 +57,15 @@
         <file>bluetooth-signal-1.svg</file>
         <file>zzz.svg</file>
         <file>ble.png</file>
-        <file>flash.mp3</file>
-        <file>done.mp3</file>
-        <file>done2.mp3</file>
-        <file>error.mp3</file>
-        <file>tick.mp3</file>
-        <file>cut.mp3</file>
-        <file>start.mp3</file>
         <file>start.ogg</file>
         <file>collar.svg</file>
+        <file>tick.ogg</file>
+        <file>error.ogg</file>
+        <file>done2.ogg</file>
+        <file>done.ogg</file>
+        <file>flash.ogg</file>
+        <file>process.ogg</file>
+        <file>cut.ogg</file>
+        <file>mee.ogg</file>
     </qresource>
 </RCC>

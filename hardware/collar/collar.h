@@ -11,6 +11,34 @@
 #include "geometry.h"
 #include "cli.h"
 
+// initial deep sleep interval
+#define COLLAR_DEEP_SLEEP_INTERVAL (2*60000)
+
+#define COLLAR_LORA_SEND_INTERVAL 30000
+
+#define COLLAR_WAKE_INVERVAL 30000
+
+// msec to wait while main btn is pressed to turn on the ble
+#define COLLAR_MAIN_BTN_BLE_INTERVAL 3000
+
+// interval for reading the sensors
+#define COLLAR_PC_UPDATE_INTERVAL 100
+
+#define COLLAR_DBG_INTERVAL 2000
+
+// interval for sending data to collars/gateways
+#define COLLAR_PC_SEND_INTERVAL 100
+
+// inverval to wait before turning off the screen
+#define SCREEN_AWAKE_MSEC_MAX 5000
+
+// pin of the main button
+#define PIN_BTN_MAIN 0
+
+// pin of the oled screen
+#define PIN_LED_MAIN 35
+
+
 class Timer;
 class GPS;
 class Screen;
@@ -132,9 +160,9 @@ class Collar : public LoraDevHW
             inline int64_t msec(){ return mMsec;}
     };
 
-    int64_t mSendIntervalMsec = 30000;
-    int64_t mSecWakeInterval = 30;
-    int64_t mSleepIntervalMsec = 60000;
+    int64_t mSendIntervalMsec = COLLAR_LORA_SEND_INTERVAL;
+    int64_t mWakeIntervalMsec = COLLAR_WAKE_INVERVAL;
+    int64_t mSleepIntervalMsec = COLLAR_DEEP_SLEEP_INTERVAL;
     bool mIsPositionUpdated = false;
 
     State mState;

@@ -16,7 +16,7 @@ public:
     Media(QObject * parent);
     void setVolume(float v);
     bool playSound(const QString& path);
-    bool playSoundRes(const QString& resPath) { return playSound(QString(":/%1").arg(resPath)); }
+    bool playSoundRes(const QString& name) { return playSound(QString(":/%1.ogg").arg(name)); }
 };
 
 #endif // MEDIA_H

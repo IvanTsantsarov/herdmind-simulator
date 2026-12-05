@@ -658,6 +658,9 @@ void DialogCollarSim::on_btnBuild_clicked()
 
     connect(process, &ProcessShell::onStarted, this, [this]() {
         mState = Building;
+        gMainWindow->playSoundRes("click");
+        ui->btnBuild->setEnabled(false);
+        ui->btnFlash->setEnabled(false);
     });
 
     connect(process, &ProcessShell::onStdOut, this, [this](const QString& text) {
@@ -667,16 +670,20 @@ void DialogCollarSim::on_btnBuild_clicked()
     connect(process, &ProcessShell::onStdErr, this, [this](const QString& text) {
         ui->comboErrors->addItem(text, outputLinesCount() );
         addOutput(text, RESPONCE_COLOR_ERROR);
+        gMainWindow->playSoundRes("error");
     });
 
     connect(process, &ProcessShell::onFinished, this, [this](bool isError) {
         mState = None;
         if( isError ) {
-            gMainWindow->playSoundRes("error.mp3");
+            gMainWindow->playSoundRes("error");
         }else {
-            gMainWindow->playSoundRes("done2.mp3");
+            gMainWindow->playSoundRes("done2");
             addOutput("Build finished!", RESPONCE_COLOR_SUCESS);
         }
+
+        ui->btnBuild->setEnabled(true);
+        ui->btnFlash->setEnabled(true);
     });
 
 }
@@ -707,6 +714,9 @@ void DialogCollarSim::on_btnFlash_clicked()
 
     connect(process, &ProcessShell::onStarted, this, [this]() {
         mState = Flashing;
+        gMainWindow->playSoundRes("click");
+        ui->btnFlash->setEnabled(false);
+        ui->btnBuild->setEnabled(false);
     });
 
     connect(process, &ProcessShell::onStdOut, this, [this](const QString& text) {
@@ -724,17 +734,21 @@ void DialogCollarSim::on_btnFlash_clicked()
     connect(process, &ProcessShell::onStdErr, this, [this](const QString& text) {
         ui->comboErrors->addItem(text, outputLinesCount());
         addOutput(text, RESPONCE_COLOR_ERROR);
+        gMainWindow->playSoundRes("error");
     });
 
     connect(process, &ProcessShell::onFinished, this, [this](bool isError) {
         mState = None;
         if( isError ) {
-            gMainWindow->playSoundRes("error.mp3");
+            gMainWindow->playSoundRes("error");
             qCritical() << "Flashing error!";
         }else {
-            gMainWindow->playSoundRes("flash.mp3");
+            gMainWindow->playSoundRes("flash");
             addOutput("Flash finished!", RESPONCE_COLOR_SUCESS);
         }
+
+        ui->btnBuild->setEnabled(true);
+        ui->btnFlash->setEnabled(true);
     });
 
 }

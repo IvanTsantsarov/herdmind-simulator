@@ -151,7 +151,7 @@ MainWindow::MainWindow(bool isSim, QSettings &env, QSettings &settings, QWidget 
     ui->radioAnimalsCount->setChecked(!isSim);
     ui->radioAnimalsPercentage->setChecked(isSim);
 
-    playSoundRes("start.mp3");
+    playSoundRes("start");
 }
 
 MainWindow::~MainWindow()
@@ -848,14 +848,14 @@ bool MainWindow::storeHerd()
     return true;
 }
 
-bool MainWindow::playSound(const QString &path)
+bool MainWindow::playSound(const QString &name)
 {
-    return mMedia->playSound(path);
+    return mMedia->playSound(name);
 }
 
-bool MainWindow::playSoundRes(const QString &path)
+bool MainWindow::playSoundRes(const QString &name)
 {
-    return mMedia->playSoundRes(path);
+    return mMedia->playSoundRes(name);
 }
 
 void MainWindow::on_spinFemalesCount_valueChanged(int)

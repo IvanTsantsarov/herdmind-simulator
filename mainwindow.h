@@ -100,8 +100,8 @@ public:
     void reload();
     bool storeHerd();
     DialogCollarSim* dlgCollar(){ return mDlgCollar; }
-    bool playSound(const QString& path);
-    bool playSoundRes(const QString& path);
+    bool playSound(const QString& name);
+    bool playSoundRes(const QString& name);
 
 
 protected:

@@ -13,29 +13,6 @@
 #include "ble.h"
 
 
-// initial deep sleep interval
-#define COLLAR_DEEP_SLEEP_INTERVAL (2*60000)
-
-// msec to wait while main btn is pressed to turn on the ble
-#define COLLAR_MAIN_BTN_BLE_INTERVAL 3000
-
-// interval for reading the sensors
-#define COLLAR_UPDATE_INTERVAL 100
-
-#define COLLAR_DBG_INTERVAL 2000
-
-// interval for sending data to collars/gateways
-#define COLLAR_SEND_INTERVAL 100
-
-// inverval to wait before turning off the screen
-#define SCREEN_AWAKE_MSEC_MAX 5000
-
-// pin of the main button
-#define PIN_BTN_MAIN 0
-
-// pin of the oled screen
-#define PIN_LED_MAIN 35
-
 #ifdef ONPC
 
 #include "../../animal.h"
@@ -51,7 +28,7 @@ Collar::Collar(Animal* animal, bool isSimulation,
                const QByteArray &nwkKey, const QString &addrBT)
     : LoraDevSim(isSimulation, QString("%1 collar").arg(animal->name()),
                 LoraDevSim::Profile::Collar,
-                COLLAR_UPDATE_INTERVAL, COLLAR_SEND_INTERVAL,
+                COLLAR_PC_UPDATE_INTERVAL, COLLAR_PC_SEND_INTERVAL,
                 devEUI, appKey, nwkKey, addrBT.toLatin1()), mAnimal(animal)
 {
     commonConstructor();
@@ -70,7 +47,7 @@ Collar::Collar(QString animalName, bool isMale,
                const QString &addrBT)
     : LoraDevSim(false, QString("%1 collar").arg(animalName),
                 LoraDevSim::Profile::Collar,
-                COLLAR_UPDATE_INTERVAL, COLLAR_SEND_INTERVAL,
+                COLLAR_PC_UPDATE_INTERVAL, COLLAR_PC_SEND_INTERVAL,
                 devEUI, appKey, nwkKey, addrBT.toLatin1())
 {
     mSleepIntervalMsec = COLLAR_DEEP_SLEEP_INTERVAL;
@@ -538,7 +515,7 @@ void Collar::screenUpdateInfo(bool isFlush)
 
     if( mBle->isOn() ) {
         // Draw bluetooth icon
-        mScreen->drawArray( 3*FONT_CX + 32 + 26 + 5*FONT_CX, 4*FONT_CY + 1, 14, 12, mBle->isConnected() ? ble_conn_14x12 : ble_14x12);
+        mScreen->drawArray( 3*FONT_CX + 32 + 26 + 5*FONT_CX, 4*FONT_CY + 3, 14, 12, mBle->isConnected() ? ble_conn_14x12 : ble_14x12);
     }
 
 
@@ -681,8 +658,8 @@ void Collar::update()
     }
 
     // go to sleep if no satelite signal
-    if( mState.isElapsedSec(mSecWakeInterval) && mScreen->isSleeping() && !mBle->isOn()) {
-        DBG(String("[Collar]No GPS signal for ") + mSecWakeInterval + " sec. Preparing to sleep..");
+    if( mState.isElapsed(mWakeIntervalMsec) && mScreen->isSleeping() && !mBle->isOn()) {
+        DBG(String("[Collar]No GPS signal for ") + mWakeIntervalMsec + " msec. Preparing to sleep..");
         gotoBed();
     }
 
