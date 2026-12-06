@@ -1,4 +1,5 @@
 #include "bluetooth.h"
+#include "hardware/collar/defines.h"
 
 #include <QCoreApplication>
 #include <QDebug>
@@ -153,13 +154,16 @@ void BleClient::disconnectFromDevice()
 
 void BleClient::onConnected()
 {
+    mIsConnected = true;
     qInfo() << "Connected! Discovering GATT services...";
     emit connected();
     m_controller->discoverServices();
+
 }
 
 void BleClient::onDisconnected()
 {
+    mIsConnected = false;
     qInfo() << "Disconnected from device.";
     emit disconnected();
 }
@@ -179,19 +183,23 @@ void BleClient::onServiceDiscovered(const QBluetoothUuid &serviceUuid)
             this, &BleClient::onServiceStateChanged);
     connect(service, &QLowEnergyService::characteristicRead,
             this, [this](const QLowEnergyCharacteristic &c, const QByteArray &val) {
+                qInfo() << "[BT] ch read:" << val;
                 emit characteristicRead(c.uuid(), val);
             });
     connect(service, &QLowEnergyService::characteristicWritten,
             this, [this](const QLowEnergyCharacteristic &c, const QByteArray &val) {
+                qInfo() << "[BT] ch written:" << val;
                 emit characteristicWritten(c.uuid(), val);
             });
     connect(service, &QLowEnergyService::characteristicChanged,
             this, [this](const QLowEnergyCharacteristic &c, const QByteArray &val) {
+                qInfo() << "[BT] ch changed:" << val;
                 emit characteristicChanged(c.uuid(), val);
             });
     connect(service, &QLowEnergyService::errorOccurred,
             this, [this](QLowEnergyService::ServiceError err) {
-                emit errorOccurred(QString("GATT Service Error: %1").arg(err));
+                qCritical() << "[BT] error:" << err;
+                emit errorOccurred(QString("%1").arg(err));
             });
 
     // Discover all characteristics & descriptors inside this service
@@ -207,14 +215,41 @@ void BleClient::onServiceScanDone()
 
 void BleClient::onServiceStateChanged(QLowEnergyService::ServiceState newState)
 {
-    if (newState == QLowEnergyService::RemoteServiceDiscovered) {
-        m_pendingServices--;
-        if (m_pendingServices <= 0) {
-            m_pendingServices = 0;
-            qInfo() << "All GATT services and characteristics ready!";
-            emit servicesReady();
+    if (newState != QLowEnergyService::RemoteServiceDiscovered) {
+        return;
+    }
+
+    // print service info
+    auto *service = qobject_cast<QLowEnergyService *>(sender());
+    if (service) {
+        qInfo() << "=== Service Discovered ===";
+        qInfo() << "  Name:" << (service->serviceName().isEmpty() ? "Custom/Unknown" : service->serviceName());
+        qInfo() << "  UUID:" << service->serviceUuid().toString();
+        qInfo() << "  Type:" << service->type();
+
+        for (const QLowEnergyCharacteristic &ch : service->characteristics()) {
+            qInfo() << "    [Characteristic]"
+                    << (ch.name().isEmpty() ? "Custom" : ch.name())
+                    << "| UUID:" << ch.uuid().toString()
+                    << "| Props:" << ch.properties()
+                    << "| Value (hex):" << ch.value().toHex(' ');
+
+            for (const QLowEnergyDescriptor &desc : ch.descriptors()) {
+                qInfo() << "      [Descriptor]"
+                        << (desc.name().isEmpty() ? "Custom" : desc.name())
+                        << "| UUID:" << desc.uuid().toString()
+                        << "| Value (hex):" << desc.value().toHex(' ');
+            }
         }
     }
+
+    m_pendingServices--;
+    if (m_pendingServices <= 0) {
+        m_pendingServices = 0;
+        qInfo() << "All GATT services and characteristics ready!";
+        emit servicesReady();
+    }
+
 }
 
 void BleClient::readCharacteristic(const QBluetoothUuid &serviceUuid, const QBluetoothUuid &charUuid)
@@ -273,4 +308,12 @@ void BleClient::setNotificationsEnabled(const QBluetoothUuid &serviceUuid, const
         service->writeDescriptor(cccd, enabled ? QByteArray::fromHex("0100")
                                  : QByteArray::fromHex("0000"));
     }
+}
+
+void BleClient::sendData(const QByteArray &data)
+{
+    QBluetoothUuid serviceUuid = QBluetoothUuid::fromString(QString("{%1}").arg(BLE_SE_UUID));
+    QBluetoothUuid txCharUuid = QBluetoothUuid::fromString(QString("{%1}").arg(BLE_TX_UUID));
+
+    writeCharacteristic(serviceUuid, txCharUuid, data, true);
 }

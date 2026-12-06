@@ -351,13 +351,24 @@ void DialogCollarSim::sendToSerial(const QString& msg, bool isRequest)
 
         mAnimal->collar()->sendToSerial(txtTerm.toLocal8Bit().data());
     }else {
-        if( !mPort.isOpen() ) {
-            addOutput("Error:Port not opened.", RESPONCE_COLOR_ERROR);
-            return;
-        }
 
-        mPort.write(txtTerm.toLatin1());
-        mPort.flush();
+        switch( ui->tabWidgetConn->currentIndex()) {
+        case 0:
+            if( !mPort.isOpen() ) {
+                addOutput("Error:Port not opened.", RESPONCE_COLOR_ERROR);
+                return;
+            }
+
+            mPort.write(txtTerm.toLatin1());
+            mPort.flush();
+            break;
+        case 1: if( !mClientBT.isConnected() ) {
+                addOutput("Error:Bluetooth not connected.", RESPONCE_COLOR_ERROR);
+                return;
+            }
+
+            mClientBT.sendData(txtTerm.toLatin1());
+        }
     }
 
     if( msg.isEmpty()  ) {

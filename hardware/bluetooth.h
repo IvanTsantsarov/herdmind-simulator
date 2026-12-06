@@ -48,6 +48,8 @@ signals:
 class BleClient : public QObject
 {
     Q_OBJECT
+
+    bool mIsConnected = false;
 public:
     explicit BleClient(QObject *parent = nullptr);
     ~BleClient() override;
@@ -62,6 +64,10 @@ public:
                              const QByteArray &data, bool withResponse = true);
     void setNotificationsEnabled(const QBluetoothUuid &serviceUuid, const QBluetoothUuid &charUuid,
                                  bool enabled);
+
+    bool isConnected(){ return mIsConnected; }
+
+    void sendData(const QByteArray& data);
 
 signals:
     void connected();

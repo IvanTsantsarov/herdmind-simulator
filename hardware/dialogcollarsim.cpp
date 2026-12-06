@@ -160,6 +160,8 @@ DialogCollarSim::DialogCollarSim(QSettings& env, DevManager* dm, QWidget *parent
     connect(&mScannerBT, &BluetoothScanner::newEvent, this, &DialogCollarSim::onBluetoothEvent);
 
     mIconsBT.setup("bluetooth-signal", 4);
+
+    on_tabWidgetConn_currentChanged(ui->tabWidgetConn->currentIndex());
 }
 
 
@@ -874,5 +876,18 @@ void DialogCollarSim::on_checkCollarsBT_toggled(bool checked)
             view->setRowHidden(i, nullptr == mDM->findByAddressBT(id) );
         }
     }
+}
+
+
+void DialogCollarSim::on_tabWidgetConn_currentChanged(int index)
+{
+    QString image, dst;
+    switch(index) {
+    case 0: image = "usb"; dst = "USB"; break;
+    case 1: image = "bluetooth"; dst = "Bluetooth"; break;
+    }
+
+    ui->editOutput->setStyleSheet( QString("background-color: black; border-image: url(:/%1.svg);").arg(image));
+    ui->btnSend->setToolTip( QString("Set command to %1").arg(dst) );
 }
 

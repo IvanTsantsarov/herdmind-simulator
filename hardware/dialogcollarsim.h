@@ -232,6 +232,8 @@ private slots:
 
     void on_checkCollarsBT_toggled(bool checked);
 
+    void on_tabWidgetConn_currentChanged(int index);
+
 private:
     Ui::DialogCollarSim *ui;
 };
