@@ -716,7 +716,7 @@ void DialogCollarSim::on_btnFlash_clicked()
 
     connect(process, &ProcessShell::onStarted, this, [this]() {
         mState = Flashing;
-        gMainWindow->playSoundRes("click");
+        gMainWindow->playSoundRes("flash");
         ui->btnFlash->setEnabled(false);
         ui->btnBuild->setEnabled(false);
     });
@@ -745,7 +745,7 @@ void DialogCollarSim::on_btnFlash_clicked()
             gMainWindow->playSoundRes("error");
             qCritical() << "Flashing error!";
         }else {
-            gMainWindow->playSoundRes("flash");
+            gMainWindow->playSoundRes("done");
             addOutput("Flash finished!", RESPONCE_COLOR_SUCESS);
         }
 
