@@ -34,7 +34,7 @@ String gRadioLibErrStr(int16_t errorCode) {
 
         RADIO_LIB_ERRCODE_CASE(RADIOLIB_ERR_INVALID_OUTPUT_POWER                      )
 
-        RADIO_LIB_ERRCODE_CASE(RADIOLIB_PREAMBLE_DETECTED                             )
+        // RADIO_LIB_ERRCODE_CASE(RADIOLIB_PREAMBLE_DETECTED                             )
 
         RADIO_LIB_ERRCODE_CASE(RADIOLIB_CHANNEL_FREE                                  )
 

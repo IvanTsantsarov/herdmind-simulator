@@ -230,6 +230,9 @@ public:
     SIM_STRING_CONSTRUCTOR_NUMBER(ulong)
     SIM_STRING_CONSTRUCTOR_NUMBER(int)
     SIM_STRING_CONSTRUCTOR_NUMBER(uint)
+    SIM_STRING_CONSTRUCTOR_NUMBER(size_t)
+    SIM_STRING_CONSTRUCTOR_NUMBER(int64_t)
+
     String(FLOAT value, uint precision = FLOAT_PRECISION) { mString = QString( "%1").arg(value, 0, 'g', precision); }
     void reserve(uint ){}
 

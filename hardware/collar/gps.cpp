@@ -7,6 +7,10 @@
 
 TinyGPSPlus gGPS;
 
+#ifndef MAXFLOAT
+    #define MAXFLOAT 3e38f
+#endif
+
 
 RTC_DATA_ATTR float GPS::mFenceMaxDistance = 0;
 RTC_DATA_ATTR int GPS::mTrajectoryPointsCount = 0;

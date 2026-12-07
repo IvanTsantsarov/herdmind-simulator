@@ -1,8 +1,12 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <sys/types.h>
-#include <sys/sysinfo.h>
 
+#ifdef Q_OS_LINUX
+#include <sys/sysinfo.h>
+#else
+#include <windows.h>
+#endif
 
 #include <QThread>
 #include <QTimer>
@@ -78,34 +82,59 @@ bool OS::fileExists(const QString &filePath)
 
 qulonglong OS::memAll()
 {
+#ifdef Q_OS_LINUX
     struct sysinfo meminfo;
     sysinfo(&meminfo);
     return meminfo.totalram * meminfo.mem_unit;
+#else
+    MEMORYSTATUSEX stat;
+    GlobalMemoryStatusEx(&stat);
+    return stat.ullTotalPhys;
+#endif
+
 }
 
 qulonglong OS::memFree()
 {
+#ifdef Q_OS_LINUX
     struct sysinfo meminfo;
     sysinfo(&meminfo);
     return meminfo.freeram * meminfo.mem_unit;
+#else
+    MEMORYSTATUSEX stat;
+    GlobalMemoryStatusEx(&stat);
+    return stat.ullAvailPhys;
+#endif
 }
 
 qulonglong OS::memUsed()
 {
+#ifdef Q_OS_LINUX
     struct sysinfo meminfo;
     sysinfo(&meminfo);
     qulonglong total = meminfo.totalram - meminfo.freeram;
     total *= meminfo.mem_unit;
     return total;
+#else
+    MEMORYSTATUSEX stat;
+    GlobalMemoryStatusEx(&stat);
+    return stat.ullTotalPhys - stat.ullAvailPhys;
+#endif
 }
 
 double OS::memUsedPerc()
 {
+#ifdef Q_OS_LINUX
     struct sysinfo meminfo;
     sysinfo(&meminfo);
     double total = 100.0 * static_cast<double>(meminfo.totalram - meminfo.freeram) /
             static_cast<double>(meminfo.totalram);
     return qBound( 0.0, total, 100.0 );
+#else
+    MEMORYSTATUSEX stat;
+    GlobalMemoryStatusEx(&stat);
+    return 100.0 * (stat.ullTotalPhys - stat.ullAvailPhys) /  stat.ullTotalPhys;
+#endif
 }
 
 double OS::cpuUsage(qint64* busy)
@@ -147,6 +176,7 @@ double OS::cpuUsage(qint64* busy)
 
 bool OS::processStats(qint64 pid, unsigned long long& mem, unsigned long long& cpu, int &cpu_perc)
 {
+#ifdef Q_OS_LINUX
     QFile file( QString("/proc/%1/stat").arg(pid) );
     if( !file.open(QIODevice::ReadOnly)) {
         return false;
@@ -178,6 +208,9 @@ bool OS::processStats(qint64 pid, unsigned long long& mem, unsigned long long& c
     mem *= static_cast<unsigned long long>(sysconf(_SC_PAGESIZE));
 
     return true;
+#else
+    return false;
+#endif
 }
 
 QString OS::getEnvVar(const QString &name)

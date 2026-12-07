@@ -4,10 +4,6 @@ CONFIG += c++17
 
 DEFINES += ONPC
 
-# Link OpenSSL
-LIBS += -lcrypto
-
-
 # Disable warnings
 # QMAKE_CXXFLAGS += -Wclazy-qstring-arg
 QMAKE_CXXFLAGS_WARN_ON += -Wno-unused-parameter
@@ -19,6 +15,39 @@ CONFIG(debug, debug|release) {
 CONFIG(release, debug|release) {
 # RELEASE
 }
+
+
+win32 {
+    # Add path to your .lib files
+    # LIBS += -L"$$PWD/libs/windows"
+    LIBS += "C:\dev\OpenSSL\lib\VC\x64\MT\libcrypto.lib"
+
+
+    # Link the library (e.g., mylib.lib)
+    # LIBS += -l
+
+    # Optional: Windows-specific headers
+    #INCLUDEPATH += "$$PWD/include/windows"
+    INCLUDEPATH += "C:\dev\OpenSSL\include"
+}
+
+unix:!macx {
+    # Add path to your .so or .a files
+    #LIBS += -L"$$PWD/libs/linux"
+
+    # Link OpenSSL
+    LIBS += -lcrypto
+
+    # Link the library (e.g., libmylib.so -> omit 'lib' and '.so')
+    #LIBS += -lmylib
+
+    # Embed the runtime search path so the executable finds the .so at runtime
+    #QMAKE_RPATHDIR += "$$PWD/libs/linux"
+
+    # Optional: Linux-specific headers
+    #INCLUDEPATH += "$$PWD/include/linux"
+}
+
 
 # You can make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
