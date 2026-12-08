@@ -66,7 +66,6 @@ class Collar : public LoraDevHW
 #endif
 
 {
-
     class State {
         friend class Collar;
 
@@ -77,8 +76,8 @@ class Collar : public LoraDevHW
                 SetupBoot,
                 SetupWake,
                 Update,
-                UpdateMaster,
-                UpdateSlave,
+                UpdateTracker,
+                UpdateIdle,
                 Sleep
             };
 
@@ -139,8 +138,8 @@ class Collar : public LoraDevHW
                 case SetupBoot: return "SetupBoot";
                 case SetupWake: return "SetupWake";
                 case Update: return "Update";
-                case UpdateMaster: return "UpdateMaster";
-                case UpdateSlave: return "UpdateSlave";
+                case UpdateTracker: return "UpdateTracker";
+                case UpdateIdle: return "UpdateIdle";
                 case Sleep: return "Sleep";
                 }
             }
@@ -165,7 +164,11 @@ class Collar : public LoraDevHW
     int64_t mSleepIntervalMsec = COLLAR_DEEP_SLEEP_INTERVAL;
     bool mIsPositionUpdated = false;
 
+    bool mHasPosRequest = false;
+
     State mState;
+
+
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////
     enum ScreenMode : uint8_t {
@@ -234,7 +237,7 @@ class Collar : public LoraDevHW
     void onMainBtn();
 
     void commonConstructor();
-    void updateMaster();
+    void loraSend();
     void updateCommunications();
 
     void screenSet(ScreenMode mode = ScreenMode::Product);
@@ -295,6 +298,7 @@ public:
 
     void reboot();
     bool gotoBed();
+    void bleOn();
 
 #ifdef ONPC
     virtual float rssi(); // RSSI (Received Signal Strength Indicator) in dBm

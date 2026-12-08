@@ -148,35 +148,44 @@ public:
         enum struct Event : uint8_t {
             None = 0,
 
-            Package = 10,
+            // Only uplink
+            Full = 10, // when sending position
+            Small = 11,  // when not sending position
 
-            // First are individual messages
-            Light = 16,
-            Sound = 17,
-            Shock = 18,
+            // Only downlink
+            Light = 20, // turn on light signal
+            Sound = 21, // turn on sound signal
+            Shock = 22, // turn on shock signal
 
-            // Mass messages starts from 128
-            SetupFence = 128,
-            FenceOn,
-            FenceOff,
+            FenceOn = 23,
+            FenceOff = 24,
+
+            Ble = 25,   // turn on bluetooth
+
+            Pos = 26,   // request position
+
+            TrackOn = 27, // set tracking mode
+            TrackOff = 28, // set tracking mode
         };
 
         Event mEvent = Event::None;       // mEvent type level
+        uint8_t mStatus = 0;        // signal level
+        uint8_t mBattery = 0;     // mBattery level
         uint32_t mTimestamp = timestamp();  // unix timestamp
         uint32_t mLatitude = 0;   // positioning mLatitude
         uint32_t mLongitude = 0;  // positioning mLongitude
-        uint8_t mStatus = 0;        // signal level
-        uint8_t mBattery = 0;     // mBattery level
 
         inline void fromByteArray(const uint8_t* array) {
             int offset = 0;
             mEvent   = (Event)array[ offset++ ];
-            mTimestamp = Protocol::readUint32(array, offset); offset += sizeof(uint32_t);
-            mLatitude = Protocol::readUint32(array,  offset); offset += sizeof(uint32_t);
-            mLongitude = Protocol::readUint32(array, offset); offset += sizeof(uint32_t);
-
             mStatus    = array[ offset++];
             mBattery = array[ offset++];
+
+            if( Event::Full == mEvent ) {
+                mTimestamp = Protocol::readUint32(array, offset); offset += sizeof(uint32_t);
+                mLatitude = Protocol::readUint32(array,  offset); offset += sizeof(uint32_t);
+                mLongitude = Protocol::readUint32(array, offset); offset += sizeof(uint32_t);
+            }
         }
 
         inline CollarByteArray toByteArray()  const {
@@ -184,12 +193,15 @@ public:
 
             int offset = 0;
             ba[offset++]   = (uint8_t)mEvent;
-            Protocol::writeUint32(mTimestamp, ba, offset); offset += sizeof(uint32_t);
-            Protocol::writeUint32(mLatitude, ba, offset); offset += sizeof(uint32_t);
-            Protocol::writeUint32(mLongitude,  ba, offset); offset += sizeof(uint32_t);
-
             ba[offset++] = mStatus;
             ba[offset++] = mBattery;
+
+            if( Event::Full == mEvent ) {
+                Protocol::writeUint32(mTimestamp, ba, offset); offset += sizeof(uint32_t);
+                Protocol::writeUint32(mLatitude, ba, offset); offset += sizeof(uint32_t);
+                Protocol::writeUint32(mLongitude,  ba, offset); offset += sizeof(uint32_t);
+            }
+
             return ba;
         }
 

@@ -178,7 +178,6 @@ bool Collar::gotoBed()
     return sleep();
 }
 
-
 #ifdef ONPC
 float Collar::rssi()
 {
@@ -416,7 +415,7 @@ void Collar::setup()
     if( isWakingUp() ) {
         // restore last sleeping interval
         mSendIntervalMsec = mTimer->sleepMsec();
-        mState.set( State::UpdateMaster );
+        mState.set( State::UpdateTracker );
     }else {
         // Bring back all the saved data
         restore();
@@ -581,6 +580,18 @@ void onBleEvent(Ble::EventContex* ctx)
     }
 }
 
+void Collar::bleOn()
+{
+    if( !mBle->isOn() ) {
+        mBle->on(animalName(), onBleEvent, this);
+        mSound->play("A5F5G5", 100);
+        screenSet(ScreenMode::Info);
+    }else {
+        mBle->idleReset();
+        mSound->play("A5", 500);
+    }
+}
+
 void Collar::onMainBtn()
 {
     if( mScreen->isSleeping()) {
@@ -608,6 +619,7 @@ void Collar::onMainBtn()
 ///
 
 
+
 void Collar::update()
 {
     mState.tick();
@@ -616,29 +628,20 @@ void Collar::update()
 
     updateCommunications();
 
-    mBle->update();
-
     if( mBtnMain->update() ) {
         onMainBtn();
     }else {
         if( mBtnMain->isDown() && mBtnMain->isCurrentlyDown() && (mBtnMain->interval() > COLLAR_MAIN_BTN_BLE_INTERVAL) ) {
-            if( !mBle->isOn() ) {
-                mBle->on(animalName(), onBleEvent, this);
-                mSound->play("A5F5G5", 100);
-                screenSet(ScreenMode::Info);
-            }else {
-                mBle->idleReset();
-                mSound->play("A5", 500);
-            }
+            bleOn();
         }
     }
 
     if( mState.isInit() ) {
-        mState.set(State::UpdateMaster);
+        mState.set( isTracking() ? State::UpdateTracker : State::UpdateIdle );
     }else
     if( mState.isSleep() ) {
         if( mState.isFinished() ) {
-            mState.set(State::UpdateMaster);
+            mState.set( isTracking() ? State::UpdateTracker : State::UpdateIdle );
             mIsPositionUpdated = false;
         }else {
             delay(100);
@@ -650,7 +653,7 @@ void Collar::update()
         mBattery->update();
         mGPS->onUpdate();
         sendStats();
-        updateMaster();
+        loraSend();
         mLed->blink(10);
     }else {
         delay(100);
@@ -675,14 +678,13 @@ bool Collar::screenUpdateSleep()
 }
 
 
-void Collar::updateMaster()
+void Collar::loraSend()
 {
-    if( mIsPositionUpdated ) {
-        if( mScreen->isSleeping() && !mBle->isOn() ) {
-            mLed->hwOff();
-            gotoBed();
-        }
-    }else
+    if( !isTracking() && !mHasPosRequest ) {
+
+        return;
+    }
+
     if( mGPS->isConnection() )
     {
         if( mGPS->isReady() )
@@ -696,14 +698,8 @@ void Collar::updateMaster()
                 mIsSignalGPS = true;
             }
 
-#ifdef ONPC
-            // Do not send information when there is no simulation
-            if( isSimulation() ) {
-                onSend();
-            }
-#else
             onSend();
-#endif
+
             if( mGPS->hasFence() ) {
                 if( mGPS->isGoingAwayFromFence() && mGPS->isOutOfMaxDistance() ) {
                     // TODO: send allert here
@@ -723,6 +719,7 @@ void Collar::updateMaster()
 void Collar::updateCommunications()
 {
     mSerialCmd->update();
+    mBle->update();
     mBleCmd->update();
 }
 
@@ -735,16 +732,26 @@ void Collar::updateCommunications()
 
 void Collar::onSend()
 {
+#ifdef ONPC
+    if( !isSimulation() ) {
+        return;
+    }
+#endif
+
     Protocol::Collar package;
 
-    // DBG("Collar::onSend()");
+    if( mHasPosRequest || isTracking() ) {
+        // DBG("Collar::onSend()");
+        package.mEvent = Protocol::Collar::Event::Full;
+        GeoPoint coord = readGPS();
+        package.encodeLat( coord.mLat );
+        package.encodeLon( coord.mLon );
+    }else {
+        package.mEvent = Protocol::Collar::Event::Small;
+    }
 
-    package.mEvent = Protocol::Collar::Event::Package;
-    GeoPoint coord = readGPS();
-    package.encodeLat( coord.mLat );
-    package.encodeLon( coord.mLon );
     package.mBattery = mBattery->level();
-    package.mStatus = 0; // TODO
+    package.mStatus = 0; // TODO in bolus
 
     sendPackage(package.toByteArray(), sizeof(Protocol::CollarByteArray));
 }
@@ -755,6 +762,7 @@ void Collar::onReceive(uint8_t *data, uint32_t size)
     const Protocol::Collar::Event event = static_cast<Protocol::Collar::Event>(data[offset++]);
 
     switch(event) {
+/*
     case Protocol::Collar::Event::SetupFence:
     {
         uint32_t count = data[offset]; offset += 1;
@@ -763,6 +771,7 @@ void Collar::onReceive(uint8_t *data, uint32_t size)
         onSetupFence( count, GeoPoint(lat, lon), data + offset );
     }
         break;
+*/
     case Protocol::Collar::Event::Light:
         mLights->execute();
         break;
@@ -772,9 +781,21 @@ void Collar::onReceive(uint8_t *data, uint32_t size)
     case Protocol::Collar::Event::Shock:
         mShock->execute();
         break;
+
+    case Protocol::Collar::Event::Ble:
+        bleOn();
+        break;
+
+    case Protocol::Collar::Event::TrackOn:
+        setTracking(true);
+        break;
+
+    case Protocol::Collar::Event::TrackOff:
+        setTracking(false);
+        break;
+
     // default: assert(0);
     case Protocol::Collar::Event::None:
-    case Protocol::Collar::Event::Package:
     case Protocol::Collar::Event::FenceOn:
     case Protocol::Collar::Event::FenceOff:
         break;

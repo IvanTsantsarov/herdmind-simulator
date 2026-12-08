@@ -98,9 +98,14 @@ void DialogConsole::on_btnClear_clicked()
 // returns current block
 int DialogConsole::appendText(const QString &msg, QColor col)
 {
+    if( !ui->out) {
+        return 0;
+    }
+
     QString wholeMsg;
     QString dateTimeStr = QDateTime::currentDateTime().toString(CONSOLE_STRING_FORMAT);
     int len = msg.length();
+
 
     if( len > CONSOLE_COLOR_STRING_LENGHT && '#' == msg[0] ) {
         QString color = msg.left(CONSOLE_COLOR_STRING_LENGHT);

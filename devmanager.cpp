@@ -446,7 +446,14 @@ void DevManager::onDeviceMessageMqtt(const QJsonObject& jobj)
         // const uint8_t* data = (uint8_t*)(msg.data()+1);
         //uint32_t count = Protocol::readUint32(data, 1);
 
+        Protocol::Collar package;
+        package.fromByteArray((const uint8_t*)msg.data());
+
+        QString posStr;
+
         switch(event) {
+            // TODO:
+/*
         case Protocol::Collar::Event::FenceOn:
             mDevicesMapFence[dev->eui()] = true;
             // uint32_t count = Protocol::readUint32(data, 1);
@@ -454,11 +461,12 @@ void DevManager::onDeviceMessageMqtt(const QJsonObject& jobj)
         case Protocol::Collar::Event::FenceOff:
             mDevicesMapFence[dev->eui()] = false;
             break;
-        case Protocol::Collar::Event::Package:
-            Protocol::Collar package;
-            package.fromByteArray((const uint8_t*)msg.data());
+*/
+        case Protocol::Collar::Event::Small:
+            posStr = QString( "%1,%2").arg(package.decodeLat()).arg(package.decodeLon());
+        case Protocol::Collar::Event::Full:
             qInfo() << dev->name() << ":" << fromTimestamp(package.mTimestamp).toString("HH:mm dd.MM.yy")
-                    << package.decodeLat() << "," << package.decodeLon()
+                    << posStr
                     << "Bat:" << package.mBattery
                     << "rssi:" << dev->rxInfo().rssi() << "snr:" << dev->rxInfo().snr() << "ss:" << ((Collar*)dev)->signalStrength();
             break;
@@ -475,6 +483,9 @@ void DevManager::onDeviceMessageMqtt(const QJsonObject& jobj)
 bool DevManager::setupFence(const QGeoCoordinate& center,
                             const QVector<QGeoCoordinate> &coords)
 {
+// TODO:
+
+/*
     Q_ASSERT(coords.count() <= VIRTUAL_FENCE_MAX_POINTS);
 
     int dataSize = 1 + 1 + 2*sizeof(uint32_t) + coords.count() * 2 * sizeof(int16_t);
@@ -503,6 +514,8 @@ bool DevManager::setupFence(const QGeoCoordinate& center,
     mSetupDevicesCount = 0;
 
     return true;
+*/
+    return false;
 }
 
 LoraDevSim *DevManager::findByAddress(const QByteArray &address)

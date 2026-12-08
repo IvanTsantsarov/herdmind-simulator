@@ -96,6 +96,8 @@ private:
 
     bool mIsActivated = false;
 
+    bool mIsTracking = false;
+
 protected:
     bool isVirtual = true;
     RxInfo mRxInfo;
@@ -219,6 +221,8 @@ public:
 
     const RxInfo& rxInfo(){ return mRxInfo; }
 
+    bool isTracking(){ return mIsTracking; }
+    void setTracking(bool is){ mIsTracking = is; }
 
 signals:
     void messageReceivedAndDecrypted(const QByteArray& addr, const QByteArray& msg);

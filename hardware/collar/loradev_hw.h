@@ -26,6 +26,7 @@ class LoraDevHW
     static RTC_DATA_ATTR uint8_t mLoraNonces[RADIOLIB_LORAWAN_NONCES_BUF_SIZE];
     static RTC_DATA_ATTR bool mLoraSessionValid;
     static RTC_DATA_ATTR bool mIsDeepSleepEnabled;
+    static RTC_DATA_ATTR bool mIsTracking;
 
 
     uint8_t mBufferUp[LORAWAN_APP_DATA_MAX_SIZE];
@@ -100,5 +101,8 @@ public:
     static void incBootCount(){ LoraDevHW::mBootCount++; }
     static void enableDeepSleep(bool is){ mIsDeepSleepEnabled = is;}
     static bool isDeepSleep(){ return mIsDeepSleepEnabled;};
+
+    static bool isTracking(){ return mIsTracking; }
+    static void setTracking(bool is){ mIsTracking = is; }
 };
  // #endif
