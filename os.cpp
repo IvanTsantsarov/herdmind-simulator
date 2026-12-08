@@ -1,8 +1,9 @@
-#include <unistd.h>
+
 #include <stdlib.h>
 #include <sys/types.h>
 
 #ifdef Q_OS_LINUX
+#include <unistd.h>
 #include <sys/sysinfo.h>
 #else
 #include <windows.h>

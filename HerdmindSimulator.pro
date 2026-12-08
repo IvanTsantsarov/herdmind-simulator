@@ -4,10 +4,6 @@ CONFIG += c++17
 
 DEFINES += ONPC
 
-# Disable warnings
-# QMAKE_CXXFLAGS += -Wclazy-qstring-arg
-QMAKE_CXXFLAGS_WARN_ON += -Wno-unused-parameter
-
 CONFIG(debug, debug|release) {
 # DEBUG
 }
@@ -32,6 +28,10 @@ win32 {
 }
 
 unix:!macx {
+    # Disable warnings
+    # QMAKE_CXXFLAGS += -Wclazy-qstring-arg
+    QMAKE_CXXFLAGS_WARN_ON += -Wno-unused-parameter
+
     # Add path to your .so or .a files
     #LIBS += -L"$$PWD/libs/linux"
 

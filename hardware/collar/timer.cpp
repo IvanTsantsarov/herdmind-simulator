@@ -1,6 +1,11 @@
 #include "timer.h"
 
+#ifdef Q_OS_LINUX
 #include <sys/time.h>
+#else
+#endif
+
+
 
 #define TIMER_MAX_STR 64
 

@@ -38,7 +38,7 @@ sudo apt install qt6-multimedia-dev libqt6multimedia6 gstreamer1.0-plugins-good 
 - Docker Compose v2 (`docker compose`)
 - Ports available on the host as listed below
 
-## Build and Install Qt MQTT
+## Build and Install Qt MQTT (Linux)
 
 Clone the official Qt MQTT module matching the installed Qt version:
 
@@ -74,6 +74,22 @@ Verify installation:
 find $HOME/Qt/6.11.0/gcc_64 -iname "*mqtt*"
 ```
 
+## Build and Install Qt MQTT (Windows, Qt MSVC build)
+
+1. Open x64 Native Tools Command Prompt for VS from your Windows Start Menu. (This automatically loads vcvars64.bat and cl.exe for you—no need to run call vcvars64.bat manually!)
+2. Run these exact commands to create a clean out-of-source build folder, configure, compile, and install qtmqtt:
+text
+
+```bash
+set PATH=C:\Qt\Tools\CMake_64\bin;C:\Qt\Tools\Ninja;%PATH%
+
+mkdir C:\dev\qtmqtt-msvc-build
+cd C:\dev\qtmqtt-msvc-build
+
+C:\Qt\6.12.1\msvc2022_64\bin\qt-configure-module.bat C:\dev\qtmqtt
+cmake --build . --parallel
+ninja install
+```
 
 ## Build and run the desktop application
 

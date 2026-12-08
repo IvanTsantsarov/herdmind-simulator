@@ -55,7 +55,10 @@ Thumbs.db
 # Qt
 *.user
 .qtc_clangd/
+.qtcreator/
 .qmake.stash
+ui_*
+
 Makefile.*
 
 # internal files

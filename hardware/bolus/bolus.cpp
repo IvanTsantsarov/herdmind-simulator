@@ -1,4 +1,8 @@
+#ifdef Q_OS_LINUX
 #include <bits/stdc++.h>
+#else
+#endif
+
 #include "bolus.h"
 #include "accel.h"
 #include "../tools.h"

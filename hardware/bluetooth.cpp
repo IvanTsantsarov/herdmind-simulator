@@ -1,5 +1,5 @@
 #include "bluetooth.h"
-#include "hardware/collar/defines.h"
+#include "collar/defines.h"
 
 #include <QCoreApplication>
 #include <QDebug>
@@ -63,9 +63,8 @@ void BluetoothScanner::initAndStartAgent()
 
     qInfo() << "Starting Bluetooth scan...";
     // Use QBluetoothDeviceDiscoveryAgent::LowEnergyMethod to scan strictly for BLE
-    m_discoveryAgent->start(QBluetoothDeviceDiscoveryAgent::ClassicMethod |
-                            QBluetoothDeviceDiscoveryAgent::LowEnergyMethod);
-
+    // m_discoveryAgent->start(QBluetoothDeviceDiscoveryAgent::ClassicMethod);
+    m_discoveryAgent->start(QBluetoothDeviceDiscoveryAgent::LowEnergyMethod);
 }
 
 void BluetoothScanner::onDeviceDiscovered(const QBluetoothDeviceInfo &device)
