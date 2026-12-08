@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <sys/types.h>
 
+#include <QtSystemDetection>
+
 #ifdef Q_OS_LINUX
 #include <unistd.h>
 #include <sys/sysinfo.h>
