@@ -224,6 +224,8 @@ public:
             return Protocol::decodeLon(mLongitude);
         }
 
+        static inline int sizeFull(){ return sizeof(Protocol::CollarByteArray); }
+        static inline int sizeSmall(){ return sizeof(uint8_t) * 3; }
     };
 
     #pragma pack(pop)

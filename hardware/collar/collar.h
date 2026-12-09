@@ -12,7 +12,9 @@
 #include "cli.h"
 
 // initial deep sleep interval
-#define COLLAR_DEEP_SLEEP_INTERVAL (2*60000)
+#define COLLAR_DEEP_SLEEP_INTERVAL_TRACKING (2*60000)
+
+#define COLLAR_DEEP_SLEEP_INTERVAL_IDLE (15*60000)
 
 #define COLLAR_LORA_SEND_INTERVAL 30000
 
@@ -161,13 +163,13 @@ class Collar : public LoraDevHW
 
     int64_t mSendIntervalMsec = COLLAR_LORA_SEND_INTERVAL;
     int64_t mWakeIntervalMsec = COLLAR_WAKE_INVERVAL;
-    int64_t mSleepIntervalMsec = COLLAR_DEEP_SLEEP_INTERVAL;
-    bool mIsPositionUpdated = false;
+    int64_t mSleepIntervalMsec = COLLAR_DEEP_SLEEP_INTERVAL_IDLE;
 
     bool mHasPosRequest = false;
 
     State mState;
 
+    inline bool hasToSendGPS(){ return isTracking() || mHasPosRequest; }
 
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -237,7 +239,7 @@ class Collar : public LoraDevHW
     void onMainBtn();
 
     void commonConstructor();
-    void loraSend();
+    bool loraSend();
     void updateCommunications();
 
     void screenSet(ScreenMode mode = ScreenMode::Product);

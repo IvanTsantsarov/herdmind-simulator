@@ -50,7 +50,7 @@ Collar::Collar(QString animalName, bool isMale,
                 COLLAR_PC_UPDATE_INTERVAL, COLLAR_PC_SEND_INTERVAL,
                 devEUI, appKey, nwkKey, addrBT.toLatin1())
 {
-    mSleepIntervalMsec = COLLAR_DEEP_SLEEP_INTERVAL;
+    mSleepIntervalMsec = COLLAR_DEEP_SLEEP_INTERVAL_IDLE;
     setAnimalName( animalName );
     setIsMale(isMale);
     setAddrHex(addrHex);
@@ -636,24 +636,36 @@ void Collar::update()
         }
     }
 
+    bool isChangeState = false;
     if( mState.isInit() ) {
-        mState.set( isTracking() ? State::UpdateTracker : State::UpdateIdle );
+        isChangeState = true;
     }else
     if( mState.isSleep() ) {
         if( mState.isFinished() ) {
-            mState.set( isTracking() ? State::UpdateTracker : State::UpdateIdle );
-            mIsPositionUpdated = false;
+            isChangeState = true;
         }else {
             delay(100);
             return;
         }
     }
 
+    if( isChangeState ) {
+        if( isTracking() ) {
+            mState.set( State::UpdateTracker );
+            setSleepInterval(COLLAR_DEEP_SLEEP_INTERVAL_TRACKING);
+        }else {
+            mState.set( State::UpdateIdle );
+            setSleepInterval(COLLAR_DEEP_SLEEP_INTERVAL_IDLE);
+        }
+
+    }
+
+    bool isSent = false;
     if( mState.isFirstTick() || mState.isNewSecond() ) {
         mBattery->update();
         mGPS->onUpdate();
         sendStats();
-        loraSend();
+        isSent = loraSend();
         mLed->blink(10);
     }else {
         delay(100);
@@ -661,7 +673,7 @@ void Collar::update()
     }
 
     // go to sleep if no satelite signal
-    if( mState.isElapsed(mWakeIntervalMsec) && mScreen->isSleeping() && !mBle->isOn()) {
+    if( (isSent || mState.isElapsed(mWakeIntervalMsec)) && mScreen->isSleeping() && !mBle->isOn()) {
         DBG(String("[Collar]No GPS signal for ") + mWakeIntervalMsec + " msec. Preparing to sleep..");
         gotoBed();
     }
@@ -678,11 +690,12 @@ bool Collar::screenUpdateSleep()
 }
 
 
-void Collar::loraSend()
+bool Collar::loraSend()
 {
-    if( !isTracking() && !mHasPosRequest ) {
-
-        return;
+    if( !hasToSendGPS() ) {
+        onSend();
+        updateCommunications(); // second chance to update clock
+        return true;
     }
 
     if( mGPS->isConnection() )
@@ -690,8 +703,6 @@ void Collar::loraSend()
         if( mGPS->isReady() )
         {
             mLed->hwOn();
-
-            screenUpdate();
 
             if( !mIsSignalGPS ) {
                 DBG( String("GPS signal arrived in ") + mState.elapsedSec() + " sec" );
@@ -706,14 +717,12 @@ void Collar::loraSend()
                 }
             }
 
-            // once again
-            updateCommunications();
-
-            mIsPositionUpdated = true;
+            updateCommunications(); // second chance to update clock
+            return true;
         }
     }
 
-
+    return false;
 }
 
 void Collar::updateCommunications()
@@ -732,6 +741,8 @@ void Collar::updateCommunications()
 
 void Collar::onSend()
 {
+    // DBG("Collar::onSend()");
+
 #ifdef ONPC
     if( !isSimulation() ) {
         return;
@@ -739,21 +750,23 @@ void Collar::onSend()
 #endif
 
     Protocol::Collar package;
+    int size;
 
-    if( mHasPosRequest || isTracking() ) {
-        // DBG("Collar::onSend()");
+    if( hasToSendGPS() ) {
         package.mEvent = Protocol::Collar::Event::Full;
         GeoPoint coord = readGPS();
         package.encodeLat( coord.mLat );
         package.encodeLon( coord.mLon );
+        size = Protocol::Collar::sizeFull();
     }else {
         package.mEvent = Protocol::Collar::Event::Small;
+        size = Protocol::Collar::sizeSmall();
     }
 
     package.mBattery = mBattery->level();
     package.mStatus = 0; // TODO in bolus
 
-    sendPackage(package.toByteArray(), sizeof(Protocol::CollarByteArray));
+    sendPackage(package.toByteArray(), size);
 }
 
 void Collar::onReceive(uint8_t *data, uint32_t size)
