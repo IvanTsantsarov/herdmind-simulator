@@ -11,14 +11,17 @@
 #include "geometry.h"
 #include "cli.h"
 
-// initial deep sleep interval
+// deep sleep interval when tracking
 #define COLLAR_DEEP_SLEEP_INTERVAL_TRACKING (2*60000)
 
+// deep sleep indeterval on idle
 #define COLLAR_DEEP_SLEEP_INTERVAL_IDLE (15*60000)
 
+// if send failed give a chance in this interval
 #define COLLAR_LORA_SEND_INTERVAL 30000
 
-#define COLLAR_WAKE_INVERVAL 30000
+// interval to wait until new tick or non deep sleeping ends
+#define COLLAR_DELAY_MSEC_ON_IDLE 200
 
 // msec to wait while main btn is pressed to turn on the ble
 #define COLLAR_MAIN_BTN_BLE_INTERVAL 3000
@@ -162,7 +165,6 @@ class Collar : public LoraDevHW
     };
 
     int64_t mSendIntervalMsec = COLLAR_LORA_SEND_INTERVAL;
-    int64_t mWakeIntervalMsec = COLLAR_WAKE_INVERVAL;
     int64_t mSleepIntervalMsec = COLLAR_DEEP_SLEEP_INTERVAL_IDLE;
 
     bool mHasPosRequest = false;
@@ -240,7 +242,7 @@ class Collar : public LoraDevHW
 
     void commonConstructor();
     bool loraSend();
-    void updateCommunications();
+    void updateSerials();
 
     void screenSet(ScreenMode mode = ScreenMode::Product);
     void screenUpdate(bool isIncrement = false);
@@ -346,7 +348,6 @@ public:
 
     void setSleepInterval(uint32_t msec){mSleepIntervalMsec = msec;};
     int64_t sleepInterval(){ return mSleepIntervalMsec; }
-
 
     void onBleConnect(String str);
     void onBleDisconnect(String str);

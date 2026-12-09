@@ -624,9 +624,11 @@ void Collar::update()
 {
     mState.tick();
 
+    // check to turn off the screen
     screenUpdateSleep();
 
-    updateCommunications();
+    // update serial and bluetooth
+    updateSerials();
 
     if( mBtnMain->update() ) {
         onMainBtn();
@@ -644,7 +646,7 @@ void Collar::update()
         if( mState.isFinished() ) {
             isChangeState = true;
         }else {
-            delay(100);
+            delay(COLLAR_DELAY_MSEC_ON_IDLE);
             return;
         }
     }
@@ -662,19 +664,21 @@ void Collar::update()
 
     bool isSent = false;
     if( mState.isFirstTick() || mState.isNewSecond() ) {
+        // update parameters on each second
         mBattery->update();
         mGPS->onUpdate();
         sendStats();
         isSent = loraSend();
         mLed->blink(10);
     }else {
-        delay(100);
+        // just wait until new tick
+        delay(COLLAR_DELAY_MSEC_ON_IDLE);
         return;
     }
 
     // go to sleep if no satelite signal
-    if( (isSent || mState.isElapsed(mWakeIntervalMsec)) && mScreen->isSleeping() && !mBle->isOn()) {
-        DBG(String("[Collar]No GPS signal for ") + mWakeIntervalMsec + " msec. Preparing to sleep..");
+    if( (isSent || mState.isElapsed(mSendIntervalMsec)) && mScreen->isSleeping() && !mBle->isOn()) {
+        DBG(String("[Collar]No GPS signal for ") + mSendIntervalMsec + " msec. Preparing to sleep..");
         gotoBed();
     }
 
@@ -689,12 +693,13 @@ bool Collar::screenUpdateSleep()
     return false;
 }
 
-
+// Returns true if sucessful sent
 bool Collar::loraSend()
 {
+    // if no need to send GPS position
     if( !hasToSendGPS() ) {
         onSend();
-        updateCommunications(); // second chance to update clock
+        updateSerials(); // second chance to update clock
         return true;
     }
 
@@ -702,8 +707,6 @@ bool Collar::loraSend()
     {
         if( mGPS->isReady() )
         {
-            mLed->hwOn();
-
             if( !mIsSignalGPS ) {
                 DBG( String("GPS signal arrived in ") + mState.elapsedSec() + " sec" );
                 mIsSignalGPS = true;
@@ -717,7 +720,7 @@ bool Collar::loraSend()
                 }
             }
 
-            updateCommunications(); // second chance to update clock
+            updateSerials(); // second chance to update clock
             return true;
         }
     }
@@ -725,7 +728,7 @@ bool Collar::loraSend()
     return false;
 }
 
-void Collar::updateCommunications()
+void Collar::updateSerials()
 {
     mSerialCmd->update();
     mBle->update();
@@ -749,6 +752,9 @@ void Collar::onSend()
     }
 #endif
 
+    // mark start of sending with the LED
+    mLed->hwOn();
+
     Protocol::Collar package;
     int size;
 
@@ -767,6 +773,9 @@ void Collar::onSend()
     package.mStatus = 0; // TODO in bolus
 
     sendPackage(package.toByteArray(), size);
+
+    // mark end of sending with the LED
+    mLed->hwOff();
 }
 
 void Collar::onReceive(uint8_t *data, uint32_t size)
