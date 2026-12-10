@@ -414,8 +414,8 @@ void Collar::setup()
 
     if( isWakingUp() ) {
         // restore last sleeping interval
-        mSendIntervalMsec = mTimer->sleepMsec();
-        mState.set( State::UpdateTracker );
+        mState.set( State::Update );
+        updateSleepInterval();
     }else {
         // Bring back all the saved data
         restore();
@@ -619,6 +619,20 @@ void Collar::onMainBtn()
 ///
 
 
+void Collar::updateSleepInterval()
+{
+    if( isTracking() ) {
+        setSleepInterval(COLLAR_DEEP_SLEEP_INTERVAL_TRACK );
+    }else
+    if( isIdle() )
+    {
+        setSleepInterval(COLLAR_DEEP_SLEEP_INTERVAL_IDLE);
+    }else
+    if( isResting() )
+    {
+        setSleepInterval(COLLAR_DEEP_SLEEP_INTERVAL_REST);
+    }
+}
 
 void Collar::update()
 {
@@ -652,14 +666,8 @@ void Collar::update()
     }
 
     if( isChangeState ) {
-        if( isTracking() ) {
-            mState.set( State::UpdateTracker );
-            setSleepInterval(COLLAR_DEEP_SLEEP_INTERVAL_TRACKING);
-        }else {
-            mState.set( State::UpdateIdle );
-            setSleepInterval(COLLAR_DEEP_SLEEP_INTERVAL_IDLE);
-        }
-
+        updateSleepInterval();
+        mState.set( State::Update );
     }
 
     bool isSent = false;
@@ -808,12 +816,16 @@ void Collar::onReceive(uint8_t *data, uint32_t size)
         bleOn();
         break;
 
-    case Protocol::Collar::Event::TrackOn:
-        setTracking(true);
+    case Protocol::Collar::Event::Track:
+        setModeTracking();
         break;
 
-    case Protocol::Collar::Event::TrackOff:
-        setTracking(false);
+    case Protocol::Collar::Event::Idle:
+        setModeIdle();
+        break;
+
+    case Protocol::Collar::Event::Rest:
+        setModeResting();
         break;
 
     // default: assert(0);

@@ -660,7 +660,7 @@ void DialogCollarSim::on_btnBuild_clicked()
 
     connect(process, &ProcessShell::onStarted, this, [this]() {
         mState = Building;
-        gMainWindow->playSoundRes("click");
+        gMainWindow->playSoundRes("gong");
         ui->btnBuild->setEnabled(false);
         ui->btnFlash->setEnabled(false);
     });

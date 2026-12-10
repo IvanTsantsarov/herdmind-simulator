@@ -67,5 +67,8 @@
         <file>process.ogg</file>
         <file>cut.ogg</file>
         <file>mee.ogg</file>
+        <file>gong.ogg</file>
+        <file>down.ogg</file>
+        <file>up.ogg</file>
     </qresource>
 </RCC>

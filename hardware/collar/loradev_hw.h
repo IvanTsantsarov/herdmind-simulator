@@ -14,6 +14,15 @@
 
 class LoraDevHW
 {
+public:
+    enum struct Mode : uint8_t {
+        Rest = 0,
+        Idle = 1,
+        Track = 2
+    };
+
+private:
+
     static RTC_DATA_ATTR char mAnimalName[LORA_NAME_MAX_LEN];
     static RTC_DATA_ATTR bool mIsMale;
     static RTC_DATA_ATTR uint32_t mBootCount;
@@ -26,7 +35,7 @@ class LoraDevHW
     static RTC_DATA_ATTR uint8_t mLoraNonces[RADIOLIB_LORAWAN_NONCES_BUF_SIZE];
     static RTC_DATA_ATTR bool mLoraSessionValid;
     static RTC_DATA_ATTR bool mIsDeepSleepEnabled;
-    static RTC_DATA_ATTR bool mIsTracking;
+    static RTC_DATA_ATTR Mode mMode;
 
 
     uint8_t mBufferUp[LORAWAN_APP_DATA_MAX_SIZE];
@@ -102,7 +111,12 @@ public:
     static void enableDeepSleep(bool is){ mIsDeepSleepEnabled = is;}
     static bool isDeepSleep(){ return mIsDeepSleepEnabled;};
 
-    static bool isTracking(){ return mIsTracking; }
-    static void setTracking(bool is){ mIsTracking = is; }
+    static void setModeTracking(){ mMode = Mode::Track; }
+    static void setModeIdle(){ mMode = Mode::Idle; }
+    static void setModeResting(){ mMode = Mode::Rest; }
+
+    inline static bool isTracking(){ return Mode::Track == mMode; }
+    inline static bool isIdle(){ return Mode::Idle == mMode; }
+    inline static bool isResting(){ return Mode::Rest == mMode; }
 };
  // #endif

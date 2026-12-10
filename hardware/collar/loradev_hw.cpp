@@ -48,7 +48,7 @@ RTC_DATA_ATTR uint8_t LoraDevHW::mLoraSession[RADIOLIB_LORAWAN_SESSION_BUF_SIZE]
 RTC_DATA_ATTR uint8_t LoraDevHW::mLoraNonces[RADIOLIB_LORAWAN_NONCES_BUF_SIZE] = {0};
 RTC_DATA_ATTR bool LoraDevHW::mLoraSessionValid = false;
 RTC_DATA_ATTR bool LoraDevHW::mIsDeepSleepEnabled = DEEP_SLEEP_ENABLED;
-RTC_DATA_ATTR bool LoraDevHW::mIsTracking = false;
+RTC_DATA_ATTR LoraDevHW::Mode LoraDevHW::mMode = Mode::Idle;
 
 LoraDevHW::LoraDevHW() {
     // Only one instance is allowed of this type

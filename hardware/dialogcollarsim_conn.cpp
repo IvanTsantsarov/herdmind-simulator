@@ -276,10 +276,13 @@ void DialogCollarSim::on_checkConnectUSB_toggled(bool checked)
 
         if( !mPort.open(QIODevice::ReadWrite) ) {
             addOutput( QString("Opening %1 port").arg(portName), RESPONCE_COLOR_ERROR );
+            gMainWindow->playSoundRes("error");
             ui->checkConnectUSB->setChecked(false);
             mIsOpeningPort = false;
             return;
         }
+
+        gMainWindow->playSoundRes("up");
 
         ui->checkConnectUSB->setStyleSheet("");
 
@@ -300,6 +303,7 @@ void DialogCollarSim::on_checkConnectUSB_toggled(bool checked)
         addOutput( log, RESPONCE_COLOR_INFO);
 
         mPort.close();
+        gMainWindow->playSoundRes("down");
         mIsOpeningPort = false;
     }
 

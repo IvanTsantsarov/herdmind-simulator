@@ -19,6 +19,12 @@ class LoraDevSim : public QObject
     Q_OBJECT
 
 public:
+    enum struct Mode : uint8_t {
+        Rest = 0,
+        Idle = 1,
+        Track = 2
+    };
+
     enum struct Profile {
         None = 0,
         Bolus = 1,
@@ -40,6 +46,7 @@ public:
 private:
 
     const bool mIsSimulation;
+    Mode mMode = Mode::Idle;
 
     QString mName;
     QString mAnimalName;
@@ -96,7 +103,6 @@ private:
 
     bool mIsActivated = false;
 
-    bool mIsTracking = false;
 
 protected:
     bool isVirtual = true;
@@ -221,8 +227,15 @@ public:
 
     const RxInfo& rxInfo(){ return mRxInfo; }
 
-    bool isTracking(){ return mIsTracking; }
-    void setTracking(bool is){ mIsTracking = is; }
+
+    void setModeTracking(){ mMode = Mode::Track; }
+    void setModeIdle(){ mMode = Mode::Idle; }
+    void setModeResting(){ mMode = Mode::Rest; }
+
+    inline bool isTracking(){ return Mode::Track == mMode; }
+    inline bool isIdle(){ return Mode::Idle == mMode; }
+    inline bool isResting(){ return Mode::Rest == mMode; }
+
 
 signals:
     void messageReceivedAndDecrypted(const QByteArray& addr, const QByteArray& msg);

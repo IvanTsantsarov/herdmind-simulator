@@ -164,8 +164,9 @@ public:
 
             Pos = 26,   // request position
 
-            TrackOn = 27, // set tracking mode
-            TrackOff = 28, // set tracking mode
+            Idle = 27,  // set idle mode
+            Track = 28, // set tracking mode
+            Rest = 29,  // set resting mode
         };
 
         Event mEvent = Event::None;       // mEvent type level
