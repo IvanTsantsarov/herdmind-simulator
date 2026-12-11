@@ -48,7 +48,7 @@ public:
     inline bool isConnection() { return mIsConnection; };
     inline int satelites() { return mSatelites; }
 
-    void sleep();
+    void sleep(bool isDeep);
 
     #ifdef ONPC
         void inject(GeoPoint gp, int sat);

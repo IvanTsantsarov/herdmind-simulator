@@ -172,7 +172,7 @@ bool Collar::gotoBed()
     DBG(String("Deep sleep for:") + mSleepIntervalMsec);
 
     mScreen->off();
-    mGPS->sleep();
+    mGPS->sleep(!hasToSendGPS());
     prepareToSleep(mSleepIntervalMsec, PIN_BTN_MAIN);
     mTimer->sleep(mSleepIntervalMsec);
     return sleep();
@@ -398,15 +398,15 @@ void Collar::setup()
 
     mSound->setup();
 
-    if( hasToSendGPS() ) {
-        mGPS->setup();
-    }
-
     mBtnMain->setup();
 
     mLed->setup(PIN_LED_MAIN);
 
     mBattery->setup();
+
+    if( hasToSendGPS() ) {
+        mGPS->setup();
+    }
 
     onSetup();
 
@@ -415,15 +415,15 @@ void Collar::setup()
 
     if( isWakingUp() ) {
         // restore last sleeping interval
-        mState.set( State::Update );
         updateSleepInterval();
     }else {
         // Bring back all the saved data
         restore();
-        mState.set( State::Init );
         mSound->setVolume(128);
         mSound->play("A4B4C4D4E4", 100);
     }
+
+    mState.set( State::Update );
 }
 
 void Collar::screenUpdateProduct(bool isFlush)
@@ -653,23 +653,16 @@ void Collar::update()
         }
     }
 
-    bool isChangeState = false;
-    if( mState.isInit() ) {
-        isChangeState = true;
-    }else
     if( mState.isSleep() ) {
         if( mState.isFinished() ) {
-            isChangeState = true;
+            updateSleepInterval();
+            mState.set( State::Update );
         }else {
             delay(COLLAR_DELAY_MSEC_ON_IDLE);
             return;
         }
     }
 
-    if( isChangeState ) {
-        updateSleepInterval();
-        mState.set( State::Update );
-    }
 
     bool isSent = false;
     if( mState.isFirstTick() || mState.isNewSecond() ) {
@@ -742,6 +735,10 @@ void Collar::updateSerials()
     mSerialCmd->update();
     mBle->update();
     mBleCmd->update();
+
+    if( hasToSendGPS() ) {
+        mGPS->setup();
+    }
 }
 
 

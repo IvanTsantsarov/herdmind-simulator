@@ -82,7 +82,6 @@ class Collar : public LoraDevHW
         public:
             enum Type {
                 None = 0,
-                Init,
                 SetupBoot,
                 SetupWake,
                 Update,
@@ -135,14 +134,11 @@ class Collar : public LoraDevHW
         public:
             inline Type type(){ return mType; }
             inline bool is(const Type t){ return t == mType; }
-
-            inline bool isInit(){ return Type::Init == mType; }
             inline bool isSleep(){ return Type::Sleep == mType; }
 
             const char* typeStr() {
                 switch(mType) {
                 case None: return "None";
-                case Init: return "Init";
                 case SetupBoot: return "SetupBoot";
                 case SetupWake: return "SetupWake";
                 case Update: return "Update";

@@ -99,14 +99,20 @@ void GPS::onUpdate()
 #endif
 }
 
-void GPS::sleep()
+// Parameter shows deep or not sleep
+void GPS::sleep(bool isDeep)
 {
 
     DBG("GPS going to sleep..");
 #ifdef EMULATE_GPS
     return;
-    // powerOff();
+
 #endif
+
+    if( isDeep ) {
+        powerOff();
+        return;
+    }
 
     // 1. Keep GNSS power ON (LOW) so L76K retains satellite ephemeris in RAM
     pinMode(VGNSS_CTRL, OUTPUT);
