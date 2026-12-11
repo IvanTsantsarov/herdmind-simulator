@@ -663,7 +663,6 @@ void Collar::update()
         }
     }
 
-
     bool isSent = false;
     if( mState.isFirstTick() || mState.isNewSecond() ) {
         // update parameters on each second
@@ -715,6 +714,8 @@ bool Collar::loraSend()
             }
 
             onSend();
+
+            positionRequestDone();
 
             if( mGPS->hasFence() ) {
                 if( mGPS->isGoingAwayFromFence() && mGPS->isOutOfMaxDistance() ) {
