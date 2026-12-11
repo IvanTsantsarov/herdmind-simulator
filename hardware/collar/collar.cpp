@@ -386,7 +386,6 @@ String Collar::dateTime()
 
 void Collar::setup()
 {
-
     mState.set( isWakingUp() ? State::SetupWake : State::SetupBoot );
 
     mSerialCmd->setup();
@@ -399,7 +398,9 @@ void Collar::setup()
 
     mSound->setup();
 
-    mGPS->setup(isWakingUp());
+    if( hasToSendGPS() ) {
+        mGPS->setup();
+    }
 
     mBtnMain->setup();
 

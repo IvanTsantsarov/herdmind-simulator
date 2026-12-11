@@ -170,11 +170,9 @@ class Collar : public LoraDevHW
 
     void updateSleepInterval();
 
-    bool mHasPosRequest = false;
-
     State mState;
 
-    inline bool hasToSendGPS(){ return isTracking() || mHasPosRequest; }
+    inline bool hasToSendGPS(){ return isTracking() || hasPositionRequest(); }
 
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////

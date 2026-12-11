@@ -36,6 +36,7 @@ private:
     static RTC_DATA_ATTR bool mLoraSessionValid;
     static RTC_DATA_ATTR bool mIsDeepSleepEnabled;
     static RTC_DATA_ATTR Mode mMode;
+    static RTC_DATA_ATTR bool mHasPosRequest;
 
 
     uint8_t mBufferUp[LORAWAN_APP_DATA_MAX_SIZE];
@@ -61,6 +62,10 @@ protected:
     bool prepareToSleep(uint64_t msec, int pinBtnWake);
     bool sleep();
     void wakeup();
+
+    static void requestPosition(){ mHasPosRequest = true; }
+    static inline bool hasPositionRequest(){ return mHasPosRequest; }
+    static void positionRequestDone() { mHasPosRequest = false; };
 public:
 
     LoraDevHW();

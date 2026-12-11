@@ -34,8 +34,11 @@ RTC_DATA_ATTR GeoPoint GPS::mFenceGeoPoints[VIRTUAL_FENCE_MAX_POINTS];
 
 GPS::GPS() {}
 
-void GPS::setup(bool isWakeup)
+void GPS::setup()
 {
+    if( mHasSetup ) {
+        return;
+    }
 #ifdef EMULATE_GPS
     DBG("*** GPS emulation is ON ***");
     return;
@@ -54,6 +57,7 @@ void GPS::setup(bool isWakeup)
     gGPS.setupSimulation();
 #endif
 
+    mHasSetup = true;
 }
 
 

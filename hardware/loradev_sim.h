@@ -102,7 +102,7 @@ private:
     QByteArray mPendingMacAns;   // bytes to send in next uplink as FOpts
 
     bool mIsActivated = false;
-
+    bool mHasPosRequest = false;
 
 protected:
     bool isVirtual = true;
@@ -113,6 +113,10 @@ protected:
 
     bool prepareToSleep(uint64_t interval, int pinBtnWake);
     bool sleep();
+
+    void requestPosition(){ mHasPosRequest = true; }
+    inline bool hasPositionRequest(){ return mHasPosRequest; }
+    void positionRequestDone() { mHasPosRequest = false; };
 
 public:
     inline bool isSimulation(){ return mIsSimulation; }

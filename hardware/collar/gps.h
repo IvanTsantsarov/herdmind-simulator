@@ -10,6 +10,7 @@ class GPS
     GeoPoint mPos;
     Point mLastPoint;
     bool mIsReady = false;
+    bool mHasSetup = false;
 
     static RTC_DATA_ATTR float mFenceMaxDistance;
     static RTC_DATA_ATTR int mTrajectoryPointsCount;
@@ -37,11 +38,9 @@ class GPS
 
     void powerOff();
 
-
-
 public:
     GPS();
-    void setup(bool isWakeup);
+    void setup();
     void onUpdate();
 
     inline bool isReady(){ return mIsReady; }
