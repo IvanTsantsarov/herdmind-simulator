@@ -71,7 +71,7 @@ class Ble;
 #ifdef ONPC
 class Collar : public LoraDevSim
 #else
-class Collar : public LoraDevHW
+class Collar : public CollarHW
 #endif
 
 {

@@ -12,7 +12,7 @@
 
 #define LORAWAN_APP_DATA_MAX_SIZE 64
 
-class LoraDevHW
+class CollarHW
 {
 public:
     enum struct Mode : uint8_t {
@@ -63,12 +63,12 @@ protected:
     bool sleep();
     void wakeup();
 
-    static void requestPosition(){ mHasPosRequest = true; }
+    static void requestPosition();
     static inline bool hasPositionRequest(){ return mHasPosRequest; }
     static void positionRequestDone() { mHasPosRequest = false; };
 public:
 
-    LoraDevHW();
+    CollarHW();
 
     inline uint8_t fport(){ return mFPort; }
 
@@ -108,17 +108,17 @@ public:
 
     virtual float rssi();
     virtual float snr();
-    static inline bool isWakingUp(){ return LoraDevHW::mBootCount > 0; };
+    static inline bool isWakingUp(){ return CollarHW::mBootCount > 0; };
     bool isWakeBtn();
     bool isWakeTimer();
-    static inline int bootCount(){ return LoraDevHW::mBootCount; }
-    static void incBootCount(){ LoraDevHW::mBootCount++; }
+    static inline int bootCount(){ return CollarHW::mBootCount; }
+    static void incBootCount(){ CollarHW::mBootCount++; }
     static void enableDeepSleep(bool is){ mIsDeepSleepEnabled = is;}
     static bool isDeepSleep(){ return mIsDeepSleepEnabled;};
 
-    static void setModeTracking(){ mMode = Mode::Track; }
-    static void setModeIdle(){ mMode = Mode::Idle; }
-    static void setModeResting(){ mMode = Mode::Rest; }
+    static void setModeTracking();
+    static void setModeIdle();
+    static void setModeResting();
 
     inline static bool isTracking(){ return Mode::Track == mMode; }
     inline static bool isIdle(){ return Mode::Idle == mMode; }

@@ -231,7 +231,6 @@ public:
 
     const RxInfo& rxInfo(){ return mRxInfo; }
 
-
     void setModeTracking(){ mMode = Mode::Track; }
     void setModeIdle(){ mMode = Mode::Idle; }
     void setModeResting(){ mMode = Mode::Rest; }

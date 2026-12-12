@@ -1,4 +1,4 @@
-#include "loradev_hw.h"
+#include "collar_hw.h"
 
 #include <cstdio>
 
@@ -34,24 +34,24 @@ extern String gRadioLibErrStr(int16_t errorCode);
 // Msec to wait additionaly for the RX window
 #define LORAWAN_RX_WINDOW 250
 
-RTC_DATA_ATTR char LoraDevHW::mAnimalName[LORA_NAME_MAX_LEN] = {0};
-RTC_DATA_ATTR bool LoraDevHW::mIsMale = false;
+RTC_DATA_ATTR char CollarHW::mAnimalName[LORA_NAME_MAX_LEN] = {0};
+RTC_DATA_ATTR bool CollarHW::mIsMale = false;
 
-RTC_DATA_ATTR uint32_t LoraDevHW::mBootCount = 0;
-RTC_DATA_ATTR uint8_t LoraDevHW::mFPort = LORA_FPORT;
-RTC_DATA_ATTR uint8_t LoraDevHW::mEui[LORA_EUI_LEN] = {0};
-RTC_DATA_ATTR uint8_t LoraDevHW::mNKey[LORA_KEY_LEN] = {0};
-RTC_DATA_ATTR uint8_t LoraDevHW::mAKey[LORA_KEY_LEN] = {0};
-RTC_DATA_ATTR uint32_t LoraDevHW::mAddr = 0;
+RTC_DATA_ATTR uint32_t CollarHW::mBootCount = 0;
+RTC_DATA_ATTR uint8_t CollarHW::mFPort = LORA_FPORT;
+RTC_DATA_ATTR uint8_t CollarHW::mEui[LORA_EUI_LEN] = {0};
+RTC_DATA_ATTR uint8_t CollarHW::mNKey[LORA_KEY_LEN] = {0};
+RTC_DATA_ATTR uint8_t CollarHW::mAKey[LORA_KEY_LEN] = {0};
+RTC_DATA_ATTR uint32_t CollarHW::mAddr = 0;
 
-RTC_DATA_ATTR uint8_t LoraDevHW::mLoraSession[RADIOLIB_LORAWAN_SESSION_BUF_SIZE] = {0};
-RTC_DATA_ATTR uint8_t LoraDevHW::mLoraNonces[RADIOLIB_LORAWAN_NONCES_BUF_SIZE] = {0};
-RTC_DATA_ATTR bool LoraDevHW::mLoraSessionValid = false;
-RTC_DATA_ATTR bool LoraDevHW::mIsDeepSleepEnabled = DEEP_SLEEP_ENABLED;
-RTC_DATA_ATTR LoraDevHW::Mode LoraDevHW::mMode = Mode::Idle;
-RTC_DATA_ATTR bool LoraDevHW::mHasPosRequest = false;
+RTC_DATA_ATTR uint8_t CollarHW::mLoraSession[RADIOLIB_LORAWAN_SESSION_BUF_SIZE] = {0};
+RTC_DATA_ATTR uint8_t CollarHW::mLoraNonces[RADIOLIB_LORAWAN_NONCES_BUF_SIZE] = {0};
+RTC_DATA_ATTR bool CollarHW::mLoraSessionValid = false;
+RTC_DATA_ATTR bool CollarHW::mIsDeepSleepEnabled = DEEP_SLEEP_ENABLED;
+RTC_DATA_ATTR CollarHW::Mode CollarHW::mMode = Mode::Idle;
+RTC_DATA_ATTR bool CollarHW::mHasPosRequest = false;
 
-LoraDevHW::LoraDevHW() {
+CollarHW::CollarHW() {
     // Only one instance is allowed of this type
     DBG("[LoraDevHD] Checking for single instance...");
     // assert(0 == mAddr);
@@ -78,14 +78,32 @@ String wakeup_reason_string(esp_sleep_wakeup_cause_t wakeup_reason){
     return String("No reason");
 }
 
-bool LoraDevHW::isWakeBtn()
+bool CollarHW::isWakeBtn()
 {
     return ESP_SLEEP_WAKEUP_EXT1 == mWakeUpCause;
 }
 
-bool LoraDevHW::isWakeTimer()
+bool CollarHW::isWakeTimer()
 {
     return ESP_SLEEP_WAKEUP_TIMER == mWakeUpCause;
+}
+
+void CollarHW::setModeTracking()
+{
+    mMode = Mode::Track;
+    DBG("[CollarHW] Mode set to Tracking");
+}
+
+void CollarHW::setModeIdle()
+{
+    mMode = Mode::Idle;
+    DBG("[CollarHW] Mode set to Idle");
+}
+
+void CollarHW::setModeResting()
+{
+    mMode = Mode::Rest;
+    DBG("[CollarHW] Mode set to Resting");
 }
 
 String reset_reason_string(int reason) {
@@ -107,12 +125,12 @@ String reset_reason_string(int reason) {
     return String("Unknown");
 }
 
-void LoraDevHW::onSetup() {
+void CollarHW::onSetup() {
 
     uint8_t mac[6] = {0};
 
     if( isWakingUp() ) {
-        DBG("[LoraDevHW] --- Wake up ---");
+        DBG("[CollarHW] --- Wake up ---");
         mWakeUpCause = esp_sleep_get_wakeup_cause();
         wakeup();
     }else {
@@ -130,19 +148,19 @@ void LoraDevHW::onSetup() {
         mEui[6] = mac[4];
         mEui[7] = mac[5];
 
-        DBG(String("[LoraDevHW] === Setup start ==="));
-        DBG(String("[LoraDevHW] Build:") + __TIME__ + "," + __DATE__);
+        DBG(String("[CollarHW] === Setup start ==="));
+        DBG(String("[CollarHW] Build:") + __TIME__ + "," + __DATE__);
     };
 
     mResetReason = esp_reset_reason();
 
-    DBG(String("[LoraDevHW] Boot count:") + bootCount());
-    DBG(String("[LoraDevHW] Addr:") + addrHex() + ", fport:" + fportHex());
-    DBG(String("[LoraDevHW] NKey:") + nkeyHex());
-    DBG(String("[LoraDevHW] AKey:") + akeyHex());
+    DBG(String("[CollarHW] Boot count:") + bootCount());
+    DBG(String("[CollarHW] Addr:") + addrHex() + ", fport:" + fportHex());
+    DBG(String("[CollarHW] NKey:") + nkeyHex());
+    DBG(String("[CollarHW] AKey:") + akeyHex());
 
-    DBG(String("[LoraDevHW] Reset reason: ") + reset_reason_string(mResetReason));
-    DBG(String("[LoraDevHW] Wake cause: ") + wakeup_reason_string(mWakeUpCause));
+    DBG(String("[CollarHW] Reset reason: ") + reset_reason_string(mResetReason));
+    DBG(String("[CollarHW] Wake cause: ") + wakeup_reason_string(mWakeUpCause));
 
 
     // 1. Map the exact Heltec WiFi LoRa 32 V4.3 internal hardware pins
@@ -161,7 +179,7 @@ void LoraDevHW::onSetup() {
     if( LORAWAN_RX_WINDOW ) {
         mNode->scanGuard = LORAWAN_RX_WINDOW;
     }
-    DBG(String("[LoraDevHW] scanGuard=") + mNode->scanGuard);
+    DBG(String("[CollarHW] scanGuard=") + mNode->scanGuard);
     ////////////////////////////////////////
     ///
 
@@ -182,7 +200,7 @@ void LoraDevHW::onSetup() {
 
     int state = mRadio.begin(config);
     if (state != RADIOLIB_ERR_NONE) {
-        DBG( String("[LoraDevHW] ERROR:Lora init failed!") + gRadioLibErrStr(state));
+        DBG( String("[CollarHW] ERROR:Lora init failed!") + gRadioLibErrStr(state));
         return;
     }
 
@@ -190,7 +208,7 @@ void LoraDevHW::onSetup() {
     state = mNode->beginABP(mAddr, nullptr, nullptr, mNKey, mAKey);
 
     if (state != RADIOLIB_ERR_NONE) {
-        DBG( String("[LoraDevHW] ERROR:beginABP failed: ") + gRadioLibErrStr(state));
+        DBG( String("[CollarHW] ERROR:beginABP failed: ") + gRadioLibErrStr(state));
         return;
     }
 
@@ -198,17 +216,17 @@ void LoraDevHW::onSetup() {
     if (mLoraSessionValid) {
 
         state = mNode->setBufferNonces(mLoraNonces);
-        DBG(String("[LoraDevHW] setBufferNonces: ") + gRadioLibErrStr(state));
+        DBG(String("[CollarHW] setBufferNonces: ") + gRadioLibErrStr(state));
 
         if (state == RADIOLIB_ERR_NONE) {
             state = mNode->setBufferSession(mLoraSession);
-            DBG(String("[LoraDevHW] setBufferSession: ") + gRadioLibErrStr(state));
+            DBG(String("[CollarHW] setBufferSession: ") + gRadioLibErrStr(state));
         }
 
         if (state == RADIOLIB_ERR_NONE) {
             state = mNode->activateABP();
         }else {
-            DBG(String("[LoraDevHW] ERROR: setBufferSession failed: ") + gRadioLibErrStr(state));
+            DBG(String("[CollarHW] ERROR: setBufferSession failed: ") + gRadioLibErrStr(state));
             // Fallback to fresh activation if configuration was corrupted
             state = mNode->activateABP();
         }
@@ -217,26 +235,26 @@ void LoraDevHW::onSetup() {
     }
 
     if (state == RADIOLIB_LORAWAN_NEW_SESSION) {
-        DBG("[LoraDevHW] ABP activated: new session");
+        DBG("[CollarHW] ABP activated: new session");
     } else if (state == RADIOLIB_LORAWAN_SESSION_RESTORED) {
-        DBG("[LoraDevHW] ABP activated: session restored");
+        DBG("[CollarHW] ABP activated: session restored");
     } else if (state != RADIOLIB_ERR_NONE) {
-        DBG(String("[LoraDevHW] ERROR: activateABP failed:") + gRadioLibErrStr(state) );
+        DBG(String("[CollarHW] ERROR: activateABP failed:") + gRadioLibErrStr(state) );
         return;
     }
 
     if( isWakingUp() ) {
-        DBG(String("[LoraDevHW] -----------------"));
+        DBG(String("[CollarHW] -----------------"));
     }else {
-        DBG(String("[LoraDevHW] === Setup end ==="));
+        DBG(String("[CollarHW] === Setup end ==="));
     }
 
 }
 
-void LoraDevHW::sendPackage(void *data, size_t len)
+void CollarHW::sendPackage(void *data, size_t len)
 {
     if( len > LORAWAN_APP_DATA_MAX_SIZE ) {
-        DBG( String("[LoraDevHW] ERROR: send data > LORAWAN_APP_DATA_MAX_SIZE:") + len);
+        DBG( String("[CollarHW] ERROR: send data > LORAWAN_APP_DATA_MAX_SIZE:") + len);
         len = LORAWAN_APP_DATA_MAX_SIZE;
     }
     const char* charPtr = ((char*)data);
@@ -246,7 +264,7 @@ void LoraDevHW::sendPackage(void *data, size_t len)
         mBufferUp[mBufferUpLen] = charPtr[mBufferUpLen];
     }
 
-    DBG(String("[LoraDevHW] Sending:") + toHex(mBufferUp, mBufferUpLen) + " on port:" + mFPort);
+    DBG(String("[CollarHW] Sending:") + toHex(mBufferUp, mBufferUpLen) + " on port:" + mFPort);
 
     // Fires an unconfirmed uplink packet directly on specified fport
     // int state = mNode->sendReceive( mBufferUp, mBufferUpLen, mFPort, false);
@@ -255,20 +273,20 @@ void LoraDevHW::sendPackage(void *data, size_t len)
                                    mBufferDown, &mBufferDownLen,
                                    false);
 
-    DBG(String("[LoraDevHW] Downlink size:") + mBufferDownLen);
+    DBG(String("[CollarHW] Downlink size:") + mBufferDownLen);
 
     if (state >= RADIOLIB_ERR_NONE) {
-        DBG( String("[LoraDevHW] Uplink done with state:") + gRadioLibErrStr(state));
+        DBG( String("[CollarHW] Uplink done with state:") + gRadioLibErrStr(state));
 
         if (state > 0) {
-            DBG("[LoraDevHW] Downlink received");
+            DBG("[CollarHW] Downlink received");
             DBG( toHex(mBufferDown, mBufferDownLen) );
             onReceive(mBufferDown, mBufferDownLen);
         } else {
-            DBG("[LoraDevHW] No downlink received");
+            DBG("[CollarHW] No downlink received");
         }
     } else {
-        DBG( String("[LoraDevHW] LoRaWAN send failed:") + gRadioLibErrStr(state));
+        DBG( String("[CollarHW] LoRaWAN send failed:") + gRadioLibErrStr(state));
     }
 
     uint8_t* currentSessionPtr = mNode->getBufferSession();
@@ -279,35 +297,35 @@ void LoraDevHW::sendPackage(void *data, size_t len)
         memcpy(mLoraSession, currentSessionPtr, RADIOLIB_LORAWAN_SESSION_BUF_SIZE);
         memcpy(mLoraNonces, currentNoncesPtr, RADIOLIB_LORAWAN_NONCES_BUF_SIZE);
         mLoraSessionValid = true;
-        DBG("[LoraDevHW] Current LoRaWAN session serialized to RTC RAM.");
+        DBG("[CollarHW] Current LoRaWAN session serialized to RTC RAM.");
     } else {
-        DBG("[LoraDevHW] Error: Could not fetch active buffers session and nonces from RadioLib.");
+        DBG("[CollarHW] Error: Could not fetch active buffers session and nonces from RadioLib.");
     }
 }
 
-void LoraDevHW::onReceive(uint8_t *data, uint32_t size)
+void CollarHW::onReceive(uint8_t *data, uint32_t size)
 {
-    DBG("[LoraDevHW] Collar::onReceive() Not implemented!");
+    DBG("[CollarHW] Collar::onReceive() Not implemented!");
 }
 
-float LoraDevHW::rssi()
+float CollarHW::rssi()
 {
     return mRadio.getRSSI();
 }
 
-float LoraDevHW::snr()
+float CollarHW::snr()
 {
     return mRadio.getSNR();
 }
 
-bool LoraDevHW::prepareToSleep(uint64_t msec, int pinBtnWake)
+bool CollarHW::prepareToSleep(uint64_t msec, int pinBtnWake)
 {
     if( !mIsDeepSleepEnabled ) {
         return true;
     }
 
     // Increment boot count
-    LoraDevHW::incBootCount();
+    CollarHW::incBootCount();
 
     mRadio.sleep(true);
     delay(50);
@@ -322,19 +340,19 @@ bool LoraDevHW::prepareToSleep(uint64_t msec, int pinBtnWake)
     pinMode(PIN_VFEM, INPUT);
 
     esp_err_t err = esp_sleep_enable_timer_wakeup(1000ULL * msec);
-    DBG(String("[LoraDevHW] Timer config: ") + esp_err_to_name(err));
+    DBG(String("[CollarHW] Timer config: ") + esp_err_to_name(err));
 
     err = esp_sleep_enable_ext1_wakeup(
         1ULL << pinBtnWake,
         ESP_EXT1_WAKEUP_ANY_LOW
         );
-    DBG(String("[LoraDevHW] EXT1 config: ") + esp_err_to_name(err));
+    DBG(String("[CollarHW] EXT1 config: ") + esp_err_to_name(err));
 
     return true;
 }
 
 
-bool LoraDevHW::sleep()
+bool CollarHW::sleep()
 {
     if( !mIsDeepSleepEnabled ) {
         return true;
@@ -342,12 +360,12 @@ bool LoraDevHW::sleep()
 
     esp_deep_sleep_start();
 
-    DBG("[LoraDevHW]Error: should not be here on a deep sleep!");
+    DBG("[CollarHW]Error: should not be here on a deep sleep!");
 
     return false;
 }
 
-void LoraDevHW::wakeup()
+void CollarHW::wakeup()
 {
     // Power ON VFEM rail first and allow capacitors to stabilize
     pinMode(PIN_VFEM, OUTPUT);
@@ -359,9 +377,15 @@ void LoraDevHW::wakeup()
     delay(2);
 }
 
+void CollarHW::requestPosition()
+{
+    DBG("[CollarHW] Position requested!");
+    mHasPosRequest = true;
+}
 
 
-String LoraDevHW::addrHex()
+
+String CollarHW::addrHex()
 {
     uint8_t ba[LORA_ADDR_LEN] = {0};
     ba[3] = (uint8_t)  (mAddr & 0x000000FF);
@@ -371,17 +395,17 @@ String LoraDevHW::addrHex()
     return toHex(ba, LORA_ADDR_LEN);
 }
 
-String LoraDevHW::fportHex()
+String CollarHW::fportHex()
 {
     return toHex(&mFPort, LORA_FPORT_LEN);
 }
 
-void LoraDevHW::setFPortHex(const char *fp)
+void CollarHW::setFPortHex(const char *fp)
 {
     fromHex(fp, &mFPort, LORA_FPORT_HEX_LEN );
 }
 
-void LoraDevHW::setAddrHex(const char *addr)
+void CollarHW::setAddrHex(const char *addr)
 {
     uint8_t dst[LORA_ADDR_LEN] = {0};
     fromHex(addr, dst, LORA_ADDR_HEX_LEN);
@@ -390,19 +414,19 @@ void LoraDevHW::setAddrHex(const char *addr)
 
 
 
-void LoraDevHW::setAKey(const uint8_t *key)
+void CollarHW::setAKey(const uint8_t *key)
 {
     memcpy(mAKey, key, LORA_KEY_LEN);
 }
 
-void LoraDevHW::setNKey(const uint8_t *key)
+void CollarHW::setNKey(const uint8_t *key)
 {
     memcpy(mNKey, key, LORA_KEY_LEN);
 }
 
 
 
-String LoraDevHW::toHex(uint8_t* a, int len)
+String CollarHW::toHex(uint8_t* a, int len)
 {
     String result;
     char hex[4] = {0};
@@ -418,13 +442,13 @@ String LoraDevHW::toHex(uint8_t* a, int len)
     return result;
 }
 
-void LoraDevHW::setAnimalName(const char *name)
+void CollarHW::setAnimalName(const char *name)
 {
     strncpy( mAnimalName, name, LORA_NAME_MAX_LEN);
 }
 
 
-void LoraDevHW::fromHex(const char *src, uint8_t *dst, int srcLen)
+void CollarHW::fromHex(const char *src, uint8_t *dst, int srcLen)
 {
     auto x2b4 = [&](char b) {
         if( b >= '0' && b <= '9') b -= '0';
@@ -450,7 +474,7 @@ void LoraDevHW::fromHex(const char *src, uint8_t *dst, int srcLen)
 
 
 // #ifndef  ONPC
-    LoraDevHW gLDC;
+    CollarHW gLDC;
 // #endif
 
 // #endif

@@ -59,7 +59,7 @@ bool Media::playSound(const QString &path)
 //    qDebug() << "Default output:" << QMediaDevices::defaultAudioOutput().description();
 
     connect(mPlayer, &QMediaPlayer::playbackStateChanged, this, [](QMediaPlayer::PlaybackState state) {
-        qDebug() << "Playback state:" << state;
+        // qDebug() << "Playback state:" << state;
     });
 
     return true;

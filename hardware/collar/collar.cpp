@@ -663,13 +663,12 @@ void Collar::update()
         }
     }
 
-    bool isSent = false;
+    bool isLoraSent = false;
     if( mState.isFirstTick() || mState.isNewSecond() ) {
         // update parameters on each second
         mBattery->update();
-        mGPS->onUpdate();
+        isLoraSent = loraSend();
         sendStats();
-        isSent = loraSend();
         mLed->blink(10);
     }else {
         // just wait until new tick
@@ -678,7 +677,7 @@ void Collar::update()
     }
 
     // go to sleep if no satelite signal
-    if( (isSent || mState.isElapsed(mSendIntervalMsec)) && mScreen->isSleeping() && !mBle->isOn()) {
+    if( (isLoraSent || mState.isElapsed(mSendIntervalMsec)) && mScreen->isSleeping() && !mBle->isOn()) {
         DBG(String("[Collar]No GPS signal for ") + mSendIntervalMsec + " msec. Preparing to sleep..");
         gotoBed();
     }
@@ -703,6 +702,8 @@ bool Collar::loraSend()
         updateSerials(); // second chance to update clock
         return true;
     }
+
+    mGPS->onUpdate();
 
     if( mGPS->isConnection() )
     {
@@ -736,10 +737,6 @@ void Collar::updateSerials()
     mSerialCmd->update();
     mBle->update();
     mBleCmd->update();
-
-    if( hasToSendGPS() ) {
-        mGPS->setup();
-    }
 }
 
 
@@ -825,6 +822,11 @@ void Collar::onReceive(uint8_t *data, uint32_t size)
 
     case Protocol::Collar::Event::Rest:
         setModeResting();
+        break;
+
+    case Protocol::Collar::Event::Pos:
+        requestPosition();
+        mGPS->setup();
         break;
 
     // default: assert(0);

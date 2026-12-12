@@ -77,11 +77,11 @@ SOURCES += \
     hardware/collar/cli.cpp \
     hardware/collar/collar.cpp \
     hardware/collar/collar_gps.cpp \
+    hardware/collar/collar_hw.cpp \
     hardware/collar/geometry.cpp \
     hardware/collar/gps.cpp \
     hardware/collar/led.cpp \
     hardware/collar/lights.cpp \
-    hardware/collar/loradev_hw.cpp \
     hardware/collar/memory.cpp \
     hardware/collar/radiolib_erros.cpp \
     hardware/collar/res.cpp \
@@ -138,12 +138,12 @@ HEADERS += \
     hardware/collar/cli.h \
     hardware/collar/collar.h \
     defines.h \
+    hardware/collar/collar_hw.h \
     hardware/collar/defines.h \
     hardware/collar/geometry.h \
     hardware/collar/gps.h \
     hardware/collar/led.h \
     hardware/collar/lights.h \
-    hardware/collar/loradev_hw.h \
     hardware/collar/memory.h \
     hardware/collar/res.h \
     hardware/collar/shock.h \

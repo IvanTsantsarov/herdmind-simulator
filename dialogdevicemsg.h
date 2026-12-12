@@ -22,6 +22,8 @@ class DialogDeviceMsg : public QDialog
     QIcon mIconLightOn, mIconLightOff;
     QIcon mIconSoundOn, mIconSoundOff;
     QIcon mIconShockOn, mIconShockOff;
+    QIcon mIconPos, mIconBle;
+    QIcon mIconTrack, mIconIdle, mIconRest;
 
     QIcon loadIcon(const QString& iconName);
 

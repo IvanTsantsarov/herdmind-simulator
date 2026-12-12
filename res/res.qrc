@@ -70,5 +70,9 @@
         <file>gong.ogg</file>
         <file>down.ogg</file>
         <file>up.ogg</file>
+        <file>pos.svg</file>
+        <file>track.svg</file>
+        <file>peace.svg</file>
+        <file>bluetooth-signal.svg</file>
     </qresource>
 </RCC>

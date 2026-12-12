@@ -6,11 +6,17 @@
 #include "dialogdevicemsg.h"
 #include "ui_dialogdevicemsg.h"
 
-#define DLG_MSG_TABLE_COLS 4
-#define DLG_MSG_TABLE_LIGHT_COL 0
-#define DLG_MSG_TABLE_SOUND_COL 1
-#define DLG_MSG_TABLE_SHOCK_COL 2
-#define DLG_MSG_TABLE_NAME_COL 3
+#define DLG_MSG_TABLE_COLS 9
+
+#define DLG_MSG_TABLE_BLE_COL 0
+#define DLG_MSG_TABLE_POS_COL 1
+#define DLG_MSG_TABLE_TRACK_COL 2
+#define DLG_MSG_TABLE_IDLE_COL 3
+#define DLG_MSG_TABLE_REST_COL 4
+#define DLG_MSG_TABLE_LIGHT_COL 5
+#define DLG_MSG_TABLE_SOUND_COL 6
+#define DLG_MSG_TABLE_SHOCK_COL 7
+#define DLG_MSG_TABLE_NAME_COL 8
 
 #define MSG_AFTER_INTERVAL 2000
 
@@ -51,6 +57,11 @@ DialogDeviceMsg::DialogDeviceMsg(DevManager *devManager, QWidget *parent)
 {
     ui->setupUi(this);
 
+    mIconBle = loadIcon("bluetooth-signal");
+    mIconPos = loadIcon("pos");
+    mIconTrack = loadIcon("track");
+    mIconIdle = loadIcon("peace");
+    mIconRest = loadIcon("zzz");
     mIconLightOn = loadIcon("icon-light-on");
     mIconLightOff = loadIcon("icon-light-off");;
     mIconSoundOn = loadIcon("icon-sound-on");
@@ -94,7 +105,8 @@ void DialogDeviceMsg::updateDevices()
     auto createItemButton = [=](int row, int column,
                                 const QIcon& icon,
                                 const QString& eui,
-                                Protocol::Collar::Event event) {
+                                Protocol::Collar::Event event,
+                                const QString& tooltip) {
         // ui->tableDevices->setItem(row, column, new QTableWidgetItem(mIconSoundOff, ""));
 
         QPushButton* btn = new QPushButton(this);
@@ -103,6 +115,7 @@ void DialogDeviceMsg::updateDevices()
 
         btn->setProperty("eui", eui);
         btn->setProperty("msg", (int)event);
+        btn->setToolTip(tooltip);
 
         connect(btn, &QPushButton::clicked, this, &DialogDeviceMsg::onDeviceBtnClicked );
     };
@@ -116,9 +129,14 @@ void DialogDeviceMsg::updateDevices()
 
         if( dev->isCollar() ) {
             QString eui = dev->eui().toHex();
-            createItemButton( row, DLG_MSG_TABLE_LIGHT_COL, mIconLightOff, eui, Protocol::Collar::Event::Light );
-            createItemButton( row, DLG_MSG_TABLE_SOUND_COL, mIconSoundOff, eui, Protocol::Collar::Event::Sound );
-            createItemButton( row, DLG_MSG_TABLE_SHOCK_COL, mIconShockOff, eui, Protocol::Collar::Event::Shock );
+            createItemButton( row, DLG_MSG_TABLE_BLE_COL, mIconBle, eui, Protocol::Collar::Event::Ble, "Bluetooth On" );
+            createItemButton( row, DLG_MSG_TABLE_POS_COL, mIconPos, eui, Protocol::Collar::Event::Pos, "Get Position" );
+            createItemButton( row, DLG_MSG_TABLE_TRACK_COL, mIconTrack, eui, Protocol::Collar::Event::Track, "Set Track Mode" );
+            createItemButton( row, DLG_MSG_TABLE_IDLE_COL, mIconIdle, eui, Protocol::Collar::Event::Idle, "Set Idle Mode" );
+            createItemButton( row, DLG_MSG_TABLE_REST_COL, mIconRest, eui, Protocol::Collar::Event::Rest, "Set Rest Mode" );
+            createItemButton( row, DLG_MSG_TABLE_LIGHT_COL, mIconLightOff, eui, Protocol::Collar::Event::Light, "Signal Light"  );
+            createItemButton( row, DLG_MSG_TABLE_SOUND_COL, mIconSoundOff, eui, Protocol::Collar::Event::Sound, "Signal Sound" );
+            createItemButton( row, DLG_MSG_TABLE_SHOCK_COL, mIconShockOff, eui, Protocol::Collar::Event::Shock, "Signal Shock" );
         }
 
 
@@ -170,17 +188,17 @@ bool DialogDeviceMsg::changeDeviceMsgIcon(int row, Protocol::Collar::Event event
 
     case Protocol::Collar::Event::Light:
         icon = isOn ? mIconLightOn : mIconLightOff;
-        col = 0;
+        col = DLG_MSG_TABLE_LIGHT_COL;
         break;
 
     case Protocol::Collar::Event::Sound:
         icon = isOn ? mIconSoundOn : mIconSoundOff;
-        col = 1;
+        col = DLG_MSG_TABLE_SOUND_COL;
         break;
 
     case Protocol::Collar::Event::Shock:
         icon = isOn ? mIconShockOn : mIconShockOff;
-        col = 2;
+        col = DLG_MSG_TABLE_SHOCK_COL;
         break;
 
     default:

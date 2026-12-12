@@ -40,9 +40,11 @@ void GPS::setup()
         return;
     }
 #ifdef EMULATE_GPS
-    DBG("*** GPS emulation is ON ***");
+    DBG("[GPS] Emulation is ON");
     return;
 #endif
+
+    DBG("[GPS] Setup***");
 
     // 1. Release the deep sleep hold lock so the CPU can control the pin again
     gpio_hold_dis((gpio_num_t)VGNSS_CTRL);
