@@ -50,7 +50,7 @@ Collar::Collar(QString animalName, bool isMale,
                 COLLAR_PC_UPDATE_INTERVAL, COLLAR_PC_SEND_INTERVAL,
                 devEUI, appKey, nwkKey, addrBT.toLatin1())
 {
-    mSleepIntervalMsec = COLLAR_DEEP_SLEEP_INTERVAL_IDLE;
+    mSleepIntervalMsec = COLLAR_SLEEP_INTERVAL_IDLE;
     setAnimalName( animalName );
     setIsMale(isMale);
     setAddrHex(addrHex);
@@ -623,15 +623,15 @@ void Collar::onMainBtn()
 void Collar::updateSleepInterval()
 {
     if( isTracking() ) {
-        setSleepInterval(COLLAR_DEEP_SLEEP_INTERVAL_TRACK );
+        setSleepInterval(COLLAR_SLEEP_INTERVAL_TRACK );
     }else
     if( isIdle() )
     {
-        setSleepInterval(COLLAR_DEEP_SLEEP_INTERVAL_IDLE);
+        setSleepInterval(COLLAR_SLEEP_INTERVAL_IDLE);
     }else
     if( isResting() )
     {
-        setSleepInterval(COLLAR_DEEP_SLEEP_INTERVAL_REST);
+        setSleepInterval(COLLAR_SLEEP_INTERVAL_REST);
     }
 }
 

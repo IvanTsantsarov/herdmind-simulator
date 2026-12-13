@@ -138,6 +138,9 @@ MainWindow::MainWindow(bool isSim, QSettings &env, QSettings &settings, QWidget 
     is = mEnv.value("UI/DebugInfo").toBool();
     mConsole->setDebugInfo(is);
 
+    is = mEnv.value("UI/Autoload").toBool();
+    ui->checkAutoLoad->setChecked(is);
+
 
 #if PRINT_DEBUG_INFO == false
     ui->checkRecursiveCollision->setVisible(false);
@@ -152,6 +155,11 @@ MainWindow::MainWindow(bool isSim, QSettings &env, QSettings &settings, QWidget 
     ui->radioAnimalsPercentage->setChecked(isSim);
 
     playSoundRes("start");
+
+    // autoload
+    if( ui->checkAutoLoad->isChecked() ) {
+        create(true);
+    }
 }
 
 MainWindow::~MainWindow()
@@ -168,6 +176,7 @@ void MainWindow::closeEvent(QCloseEvent *e)
     mEnv.setValue("UI/GroupFold", ui->btnShowInfo->isChecked());
     mEnv.setValue("UI/isGrowing", ui->checkGrowingMeadow->isChecked());
     mEnv.setValue("UI/DebugInfo", mConsole->isDebugInfo());
+    mEnv.setValue("UI/Autoload", ui->checkAutoLoad->isChecked());
     mScene->saveFence();
 }
 

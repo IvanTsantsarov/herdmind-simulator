@@ -74,5 +74,6 @@
         <file>track.svg</file>
         <file>peace.svg</file>
         <file>bluetooth-signal.svg</file>
+        <file>auto.svg</file>
     </qresource>
 </RCC>

@@ -251,9 +251,26 @@
                  <iconset resource="res/res.qrc">
                   <normaloff>:/load.svg</normaloff>:/load.svg</iconset>
                 </property>
+                <property name="checkable">
+                 <bool>false</bool>
+                </property>
                </widget>
               </item>
              </layout>
+            </item>
+            <item row="1" column="1">
+             <widget class="QCheckBox" name="checkAutoLoad">
+              <property name="toolTip">
+               <string>Autoload on startup</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="icon">
+               <iconset resource="res/res.qrc">
+                <normaloff>:/auto.svg</normaloff>:/auto.svg</iconset>
+              </property>
+             </widget>
             </item>
            </layout>
           </widget>
