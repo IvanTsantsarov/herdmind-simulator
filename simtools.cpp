@@ -544,3 +544,4 @@ bool SimTools::textEditJump(QTextEdit* edit, int blockNumber)
     edit->ensureCursorVisible();
     return true;
 }
+

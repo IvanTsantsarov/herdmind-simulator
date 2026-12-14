@@ -130,6 +130,8 @@ public:
     static QString textEditAnsi(QTextEdit* edit, const QString& txt);
     static bool textEditJump(QTextEdit* edit, int blockNumber);
 
+    static QString symbolStr(uint16_t hexCode) { return QString(QChar(hexCode)); }
+
 };
 
 extern SimTools* gSimTools;

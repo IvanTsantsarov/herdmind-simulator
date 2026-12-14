@@ -427,8 +427,8 @@ void DevManager::onDeviceMessageMqtt(const QJsonObject& jobj)
 
     QByteArray msg = QByteArray::fromBase64( jobj["data"].toString().toUtf8());
 
-    if( msg.size() < sizeof(Protocol::Collar) ) {
-        qDebug() << "Message with no data field:" << jobj;
+    if( msg.size() < Protocol::Collar::sizeSmall() ) {
+        qWarning() << "Message too small:" << jobj;
         return;
     }
 
@@ -449,7 +449,7 @@ void DevManager::onDeviceMessageMqtt(const QJsonObject& jobj)
         Protocol::Collar package;
         package.fromByteArray((const uint8_t*)msg.data());
 
-        QString posStr;
+        QString timeStamp = QDateTime::currentDateTime().toString("HH:mm dd.MM.yy");
 
         switch(event) {
             // TODO:
@@ -463,10 +463,15 @@ void DevManager::onDeviceMessageMqtt(const QJsonObject& jobj)
             break;
 */
         case Protocol::Collar::Event::Small:
-            posStr = QString( "%1,%2").arg(package.decodeLat()).arg(package.decodeLon());
+            qInfo() << dev->name() << ":"
+                    << timeStamp
+                    << "Bat:" << package.mBattery
+                    << "rssi:" << dev->rxInfo().rssi() << "snr:" << dev->rxInfo().snr() << "ss:" << ((Collar*)dev)->signalStrength();
+            break;
         case Protocol::Collar::Event::Full:
-            qInfo() << dev->name() << ":" << fromTimestamp(package.mTimestamp).toString("HH:mm dd.MM.yy")
-                    << posStr
+            qInfo() << QStringLiteral(u"\u2316") << dev->name() << ":"
+                    << timeStamp
+                    << QString( "%1,%2").arg(package.decodeLat()).arg(package.decodeLon())
                     << "Bat:" << package.mBattery
                     << "rssi:" << dev->rxInfo().rssi() << "snr:" << dev->rxInfo().snr() << "ss:" << ((Collar*)dev)->signalStrength();
             break;

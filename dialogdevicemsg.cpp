@@ -3,6 +3,7 @@
 #include "hardware/loradev_sim.h"
 #include "mainwindow.h"
 #include "devmanager.h"
+#include "macros_str.h"
 #include "dialogdevicemsg.h"
 #include "ui_dialogdevicemsg.h"
 
@@ -120,6 +121,10 @@ void DialogDeviceMsg::updateDevices()
         connect(btn, &QPushButton::clicked, this, &DialogDeviceMsg::onDeviceBtnClicked );
     };
 
+    auto makeTooltip = []( QString str1, QString str2)  {
+        return QString(str1).arg(str2);
+    };
+
 
     int row = 0;
     for(LoraDevSim* dev : devices) {
@@ -127,24 +132,26 @@ void DialogDeviceMsg::updateDevices()
 
         con.mDev = dev;
 
+
         if( dev->isCollar() ) {
             QString eui = dev->eui().toHex();
-            createItemButton( row, DLG_MSG_TABLE_BLE_COL, mIconBle, eui, Protocol::Collar::Event::Ble, "Bluetooth On" );
-            createItemButton( row, DLG_MSG_TABLE_POS_COL, mIconPos, eui, Protocol::Collar::Event::Pos, "Get Position" );
-            createItemButton( row, DLG_MSG_TABLE_TRACK_COL, mIconTrack, eui, Protocol::Collar::Event::Track, "Set Track Mode" );
-            createItemButton( row, DLG_MSG_TABLE_IDLE_COL, mIconIdle, eui, Protocol::Collar::Event::Idle, "Set Idle Mode" );
-            createItemButton( row, DLG_MSG_TABLE_REST_COL, mIconRest, eui, Protocol::Collar::Event::Rest, "Set Rest Mode" );
-            createItemButton( row, DLG_MSG_TABLE_LIGHT_COL, mIconLightOff, eui, Protocol::Collar::Event::Light, "Signal Light"  );
-            createItemButton( row, DLG_MSG_TABLE_SOUND_COL, mIconSoundOff, eui, Protocol::Collar::Event::Sound, "Signal Sound" );
-            createItemButton( row, DLG_MSG_TABLE_SHOCK_COL, mIconShockOff, eui, Protocol::Collar::Event::Shock, "Signal Shock" );
+            createItemButton( row, DLG_MSG_TABLE_BLE_COL, mIconBle, eui, Protocol::Collar::Event::Ble, STR1("Bluetooth On (%1)", dev->name()) );
+            createItemButton( row, DLG_MSG_TABLE_POS_COL, mIconPos, eui, Protocol::Collar::Event::Pos, STR1("Get Position (%1)", dev->name()) );
+            createItemButton( row, DLG_MSG_TABLE_TRACK_COL, mIconTrack, eui, Protocol::Collar::Event::Track, STR1("Set Track Mode (%1)", dev->name()) );
+            createItemButton( row, DLG_MSG_TABLE_IDLE_COL, mIconIdle, eui, Protocol::Collar::Event::Idle, STR1("Set Idle Mode (%1)", dev->name()) );
+            createItemButton( row, DLG_MSG_TABLE_REST_COL, mIconRest, eui, Protocol::Collar::Event::Rest, STR1("Set Rest Mode (%1)", dev->name())  );
+            createItemButton( row, DLG_MSG_TABLE_LIGHT_COL, mIconLightOff, eui, Protocol::Collar::Event::Light, STR1("Signal Light (%1)", dev->name())   );
+            createItemButton( row, DLG_MSG_TABLE_SOUND_COL, mIconSoundOff, eui, Protocol::Collar::Event::Sound, STR1("Signal Sound (%1)", dev->name())  );
+            createItemButton( row, DLG_MSG_TABLE_SHOCK_COL, mIconShockOff, eui, Protocol::Collar::Event::Shock, STR1("Signal Shock (%1)", dev->name())  );
         }
 
 
-        QTableWidgetItem* itemName = new QTableWidgetItem(dev->name());
+
         QString eui = dev->eui().toHex();
-        itemName->setToolTip(QString("0x%1 0x%2").arg(dev->addr().toHex()).arg(eui));
-        itemName->setData(Qt::UserRole, eui);
-        ui->tableDevices->setItem(row, DLG_MSG_TABLE_NAME_COL, itemName);
+        QTableWidgetItem* itemRow = new QTableWidgetItem(dev->name());
+        itemRow->setToolTip(QString("0x%1 0x%2").arg(dev->addr().toHex()).arg(eui));
+        itemRow->setData(Qt::UserRole, eui);
+        ui->tableDevices->setItem(row, DLG_MSG_TABLE_NAME_COL, itemRow);
 
         con.mRow = row++;
         con.mConn = connect( dev, &LoraDevSim::messageReceivedAndDecrypted, this, &DialogDeviceMsg::onDeviceMessage );

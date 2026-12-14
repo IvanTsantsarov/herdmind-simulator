@@ -413,10 +413,7 @@ void Collar::setup()
     mSerialCmd->sendCommand( CLI::Cmd::Type::DBG, mTimer->dateTimeStr() );
     mSerialCmd->sendCommand( CLI::Cmd::Type::TM, String(mTimer->epoch()) );
 
-    if( isWakingUp() ) {
-        // restore last sleeping interval
-        updateSleepInterval();
-    }else {
+    if( !isWakingUp() ) {
         // Bring back all the saved data
         restore();
         mSound->setVolume(128);
@@ -622,7 +619,7 @@ void Collar::onMainBtn()
 
 void Collar::updateSleepInterval()
 {
-    if( isTracking() ) {
+    if( hasPositionRequest() ) {
         setSleepInterval(COLLAR_SLEEP_INTERVAL_TRACK );
     }else
     if( isIdle() )
@@ -655,7 +652,6 @@ void Collar::update()
 
     if( mState.isSleep() ) {
         if( mState.isFinished() ) {
-            updateSleepInterval();
             mState.set( State::Update );
         }else {
             delay(COLLAR_DELAY_MSEC_ON_IDLE);
@@ -679,6 +675,7 @@ void Collar::update()
     // go to sleep if no satelite signal
     if( (isLoraSent || mState.isElapsed(mSendIntervalMsec)) && mScreen->isSleeping() && !mBle->isOn()) {
         DBG(String("[Collar]No GPS signal for ") + mSendIntervalMsec + " msec. Preparing to sleep..");
+        updateSleepInterval();
         gotoBed();
     }
 

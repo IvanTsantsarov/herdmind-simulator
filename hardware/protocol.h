@@ -149,30 +149,29 @@ public:
             None = 0,
 
             // Only uplink
-            Full = 10, // when sending position
-            Small = 11,  // when not sending position
+            Full = 1, // when sending position
+            Small = 2,  // when not sending position
 
             // Only downlink
-            Light = 20, // turn on light signal
-            Sound = 21, // turn on sound signal
-            Shock = 22, // turn on shock signal
+            Light = 3, // turn on light signal
+            Sound = 4, // turn on sound signal
+            Shock = 5, // turn on shock signal
 
-            FenceOn = 23,
-            FenceOff = 24,
+            FenceOn = 6,
+            FenceOff = 7,
 
-            Ble = 25,   // turn on bluetooth
+            Ble = 8,   // turn on bluetooth
 
-            Pos = 26,   // request position
+            Pos = 9,   // request position
 
-            Idle = 27,  // set idle mode
-            Track = 28, // set tracking mode
-            Rest = 29,  // set resting mode
+            Idle = 10,  // set idle mode
+            Track = 11, // set tracking mode
+            Rest = 12,  // set resting mode
         };
 
         Event mEvent = Event::None;       // mEvent type level
-        uint8_t mStatus = 0;        // signal level
+        uint8_t mStatus = 0;        // animal and devices status
         uint8_t mBattery = 0;     // mBattery level
-        uint32_t mTimestamp = timestamp();  // unix timestamp
         uint32_t mLatitude = 0;   // positioning mLatitude
         uint32_t mLongitude = 0;  // positioning mLongitude
 
@@ -183,7 +182,6 @@ public:
             mBattery = array[ offset++];
 
             if( Event::Full == mEvent ) {
-                mTimestamp = Protocol::readUint32(array, offset); offset += sizeof(uint32_t);
                 mLatitude = Protocol::readUint32(array,  offset); offset += sizeof(uint32_t);
                 mLongitude = Protocol::readUint32(array, offset); offset += sizeof(uint32_t);
             }
@@ -198,7 +196,6 @@ public:
             ba[offset++] = mBattery;
 
             if( Event::Full == mEvent ) {
-                Protocol::writeUint32(mTimestamp, ba, offset); offset += sizeof(uint32_t);
                 Protocol::writeUint32(mLatitude, ba, offset); offset += sizeof(uint32_t);
                 Protocol::writeUint32(mLongitude,  ba, offset); offset += sizeof(uint32_t);
             }
