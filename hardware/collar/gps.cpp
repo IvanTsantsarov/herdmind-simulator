@@ -44,7 +44,7 @@ void GPS::setup()
     return;
 #endif
 
-    DBG("[GPS] Setup***");
+    DBG("[GPS] Setup");
 
     // 1. Release the deep sleep hold lock so the CPU can control the pin again
     gpio_hold_dis((gpio_num_t)VGNSS_CTRL);
@@ -105,16 +105,18 @@ void GPS::onUpdate()
 void GPS::sleep(bool isDeep)
 {
 
-    DBG("GPS going to sleep..");
 #ifdef EMULATE_GPS
     return;
 
 #endif
 
     if( isDeep ) {
+
         powerOff();
         return;
     }
+
+    DBG("[GPS] Sleeps");
 
     // 1. Keep GNSS power ON (LOW) so L76K retains satellite ephemeris in RAM
     pinMode(VGNSS_CTRL, OUTPUT);
@@ -129,6 +131,8 @@ void GPS::sleep(bool isDeep)
 
 void GPS::powerOff()
 {
+    DBG("[GPS] Off");
+
     // 1. Terminate the UART connection to release internal pullups/hardware blocks
     Serial1.end();
 

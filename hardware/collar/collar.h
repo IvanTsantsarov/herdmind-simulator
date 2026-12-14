@@ -12,13 +12,13 @@
 #include "cli.h"
 
 // deep sleep interval when tracking
-#define COLLAR_SLEEP_INTERVAL_TRACK (2*60000)
+#define COLLAR_SLEEP_INTERVAL_TRACK (5*1000)
 
 // deep sleep interval on idle
-#define COLLAR_SLEEP_INTERVAL_IDLE (15*60000)
+#define COLLAR_SLEEP_INTERVAL_IDLE (15*1000)
 
 // deep sleep interval when resting
-#define COLLAR_SLEEP_INTERVAL_REST (60*60000)
+#define COLLAR_SLEEP_INTERVAL_REST (60*1000)
 
 // if send failed give a chance in this interval
 #define COLLAR_LORA_SEND_INTERVAL 30000

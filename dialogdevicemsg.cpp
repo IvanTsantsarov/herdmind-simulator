@@ -276,6 +276,8 @@ void DialogDeviceMsg::onDeviceBtnClicked()
     QByteArray msg;
     msg.append(event);
 
+    addOutput( QString("Mqtt sending event: %1 to %2").arg(event).arg(eui) );
+
     if(ui->radioRest->isChecked()) {
         mDevManager->sendMessageRest( eui, msg );
     }else {

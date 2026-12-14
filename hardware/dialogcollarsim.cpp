@@ -660,7 +660,7 @@ void DialogCollarSim::on_btnBuild_clicked()
 
     connect(process, &ProcessShell::onStarted, this, [this]() {
         mState = Building;
-        gMainWindow->playSoundRes("gong");
+        gMainWindow->playSoundRes("building");
         ui->btnBuild->setEnabled(false);
         ui->btnFlash->setEnabled(false);
     });
@@ -680,7 +680,7 @@ void DialogCollarSim::on_btnBuild_clicked()
         if( isError ) {
             gMainWindow->playSoundRes("error");
         }else {
-            gMainWindow->playSoundRes("done2");
+            gMainWindow->playSoundRes("tada");
             addOutput("Build finished!", RESPONCE_COLOR_SUCESS);
         }
 

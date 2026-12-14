@@ -75,5 +75,7 @@
         <file>peace.svg</file>
         <file>bluetooth-signal.svg</file>
         <file>auto.svg</file>
+        <file>tada.ogg</file>
+        <file>building.ogg</file>
     </qresource>
 </RCC>

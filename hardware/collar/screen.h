@@ -42,6 +42,7 @@ public:
 
     void sleep();
     void wakeup();
+    void on();
     void off();
     inline bool isSleeping(){ return mIsSleeping; }
     inline int64_t msecWake(){ return millis() - mWakeMsec; }

@@ -27,20 +27,13 @@ Screen::Screen(Collar* c) :
 
 void Screen::setup() {
 
-    // VEXT powers the OLED on V4.
-    pinMode(VEXT, OUTPUT);
-    digitalWrite(VEXT, LOW); // Pull LOW to enable display power rail
-    delay(100);
-
-    // 2. Assign Heltec V4 physical pins to the hardware Wire instance
-    //Wire.setPins(OLED_SDA, OLED_SCL);
-    //Wire.begin();
-
     // Initialize the mLib library and turn on the display
     mLib.begin();
 
     // Set a clean, readable text font (mLib has hundreds of choices)
     mLib.setFont(u8g2_font_spleen6x12_mf);
+
+    sleep();
 }
 
 
@@ -101,7 +94,8 @@ void Screen::sleep()
     }
 */
     DBG("[Screen] Sleeps.");
-    mLib.setPowerSave(1);
+    off();
+    // mLib.setPowerSave(1);
     mIsSleeping = true;
 }
 
@@ -114,14 +108,25 @@ void Screen::wakeup()
     }
 */
     DBG("[Screen] Wakes up.");
-    mLib.setPowerSave(0);
+    // mLib.setPowerSave(0);
+    on();
     mIsSleeping = false;
     mWakeMsec = millis();
     delay(100);
 }
 
+void Screen::on()
+{
+    DBG("[Screen] On" );
+    // VEXT powers the OLED on V4.
+    pinMode(VEXT, OUTPUT);
+    digitalWrite(VEXT, LOW); // Pull LOW to enable display power rail
+    delay(100);
+}
+
 void Screen::off()
 {
+    DBG("[Screen] Off" );
     // Standard V4 only; verify your board revision and Vext polarity.
     pinMode(VEXT, OUTPUT);
     digitalWrite(VEXT, HIGH);  // Vext off before deep sleep

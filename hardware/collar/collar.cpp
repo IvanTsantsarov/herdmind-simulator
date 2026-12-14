@@ -405,6 +405,7 @@ void Collar::setup()
     mBattery->setup();
 
     if( hasToSendGPS() ) {
+        DBG("[CollarHW] Has to send position");
         mGPS->setup();
     }
 
@@ -526,7 +527,6 @@ void Collar::screenUpdateInfo(bool isFlush)
 
 void Collar::screenSet(ScreenMode mode)
 {
-    mScreen->wakeup();
     mScreenMode = mode;
     screenUpdate(false);
 }
