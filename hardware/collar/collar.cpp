@@ -620,15 +620,15 @@ void Collar::onMainBtn()
 void Collar::updateSleepInterval()
 {
     if( hasPositionRequest() ) {
-        setSleepInterval(COLLAR_SLEEP_INTERVAL_TRACK );
+        setSleepInterval( isTest() ? COLLAR_SLEEP_INTERVAL_TRACK_TEST : COLLAR_SLEEP_INTERVAL_TRACK );
     }else
     if( isIdle() )
     {
-        setSleepInterval(COLLAR_SLEEP_INTERVAL_IDLE);
+        setSleepInterval(isTest() ? COLLAR_SLEEP_INTERVAL_IDLE_TEST : COLLAR_SLEEP_INTERVAL_IDLE);
     }else
     if( isResting() )
     {
-        setSleepInterval(COLLAR_SLEEP_INTERVAL_REST);
+        setSleepInterval(isTest() ? COLLAR_SLEEP_INTERVAL_REST_TEST : COLLAR_SLEEP_INTERVAL_REST);
     }
 }
 

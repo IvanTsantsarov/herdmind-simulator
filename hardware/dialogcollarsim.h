@@ -234,6 +234,8 @@ private slots:
 
     void on_tabWidgetConn_currentChanged(int index);
 
+    void on_checkTestModeEnabled_toggled(bool checked);
+
 private:
     Ui::DialogCollarSim *ui;
 };

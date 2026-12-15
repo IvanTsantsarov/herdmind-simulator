@@ -21,5 +21,7 @@
 
 #define SERIAL_BAUDRATE 115200
 
+#define SEC_MS 60000
+
 
 #endif // HARDWARE_DEFINES_H

@@ -68,6 +68,7 @@ public:
             RESTORE,   // Restore from memory
             MEM,       // Get free memory
             FENCE,      // Get/Set fence points
+            TEST,       // Get/Set Test mode
             LAST
         };
 

@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>836</width>
+    <width>872</width>
     <height>669</height>
    </rect>
   </property>
@@ -711,6 +711,20 @@
              <layout class="QVBoxLayout" name="verticalLayout_2">
               <item>
                <layout class="QHBoxLayout" name="horizontalLayoutUSB">
+                <item>
+                 <widget class="QCheckBox" name="checkTestModeEnabled">
+                  <property name="toolTip">
+                   <string>Test Mode Enable/Disable</string>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                  <property name="icon">
+                   <iconset resource="../res/res.qrc">
+                    <normaloff>:/test.svg</normaloff>:/test.svg</iconset>
+                  </property>
+                 </widget>
+                </item>
                 <item>
                  <widget class="QCheckBox" name="checkDeepSleepEnabled">
                   <property name="toolTip">

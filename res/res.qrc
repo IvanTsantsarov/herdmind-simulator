@@ -77,5 +77,8 @@
         <file>auto.svg</file>
         <file>tada.ogg</file>
         <file>building.ogg</file>
+        <file>test.svg</file>
+        <file>zip.ogg</file>
+        <file>shine.ogg</file>
     </qresource>
 </RCC>

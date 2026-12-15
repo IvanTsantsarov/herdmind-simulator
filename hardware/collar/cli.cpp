@@ -49,6 +49,7 @@ void CLI::initCommands() {
     CLI::mCommands[(int)CLI::Cmd::Type::SIGS] = "sigs";
     CLI::mCommands[(int)CLI::Cmd::Type::STATS] = "stats";
     CLI::mCommands[(int)CLI::Cmd::Type::SLEEP] = "sleep";
+    CLI::mCommands[(int)CLI::Cmd::Type::TEST] = "test";
     CLI::mCommands[(int)CLI::Cmd::Type::TM] = "tm";
     CLI::mCommands[(int)CLI::Cmd::Type::VER] = "ver";
 }
@@ -370,6 +371,19 @@ bool CLI::execute()
         sendResponce( String("Deep sleep is:") + (mCollar->isDeepSleep() ? "Enabled" : "Disabled") );
         break;
     }
+
+    case Cmd::Type::TEST:
+    {
+        if( mIsArgument ) {
+            char argChar = mArgument[0];
+            bool is = (argChar == 'y' || argChar == '1' ? true : false);
+            mCollar->setTest(is);
+        }
+
+        sendResponce( String("Test mode is:") + (mCollar->isTest() ? "ON" : "OFF") );
+        break;
+    }
+
     case Cmd::Type::RTM:
         // Time sync requect
         sendCommandSerial(Cmd::Type::RTM);
@@ -534,6 +548,7 @@ bool CLI::execute()
     case Cmd::Type::HELP:
         responceCommand(
         "---------- HELP ----------\r"
+        "test: Get/Set test mode (y/n or 1/0)\r"
         "stats: Toggle statistics\r"
         "info: Common info\r"
         "mem: Get available memory\r"

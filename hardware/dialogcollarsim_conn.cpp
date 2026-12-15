@@ -290,6 +290,7 @@ void DialogCollarSim::on_checkConnectUSB_toggled(bool checked)
         addOutput( log, RESPONCE_COLOR_SUCESS );
         sendToSerial("info", true);
         sendToSerial( ui->checkDeepSleepEnabled->isChecked() ? "sleep 1": "sleep 0" );
+        sendToSerial( ui->checkTestModeEnabled->isChecked() ? "test 1": "test 0" );
     }else {
         if( !mPort.isOpen() ) {
             mIsOpeningPort = false;

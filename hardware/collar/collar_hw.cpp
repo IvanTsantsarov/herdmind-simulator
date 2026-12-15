@@ -50,6 +50,7 @@ RTC_DATA_ATTR bool CollarHW::mLoraSessionValid = false;
 RTC_DATA_ATTR bool CollarHW::mIsDeepSleepEnabled = DEEP_SLEEP_ENABLED;
 RTC_DATA_ATTR CollarHW::Mode CollarHW::mMode = Mode::Idle;
 RTC_DATA_ATTR bool CollarHW::mHasPosRequest = false;
+RTC_DATA_ATTR bool CollarHW::mIsTest = false;
 
 CollarHW::CollarHW() {
     // Only one instance is allowed of this type

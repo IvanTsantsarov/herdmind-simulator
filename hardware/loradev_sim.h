@@ -105,6 +105,7 @@ private:
     bool mHasPosRequest = false;
 
 protected:
+    bool mIsTest = false;
     bool isVirtual = true;
     RxInfo mRxInfo;
 
@@ -239,6 +240,8 @@ public:
     inline bool isIdle(){ return Mode::Idle == mMode; }
     inline bool isResting(){ return Mode::Rest == mMode; }
 
+    inline bool isTest(){ return mIsTest; }
+    inline void setTest(bool is){ mIsTest = is;}
 
 signals:
     void messageReceivedAndDecrypted(const QByteArray& addr, const QByteArray& msg);

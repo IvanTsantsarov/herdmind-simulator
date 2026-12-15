@@ -162,6 +162,9 @@ DialogCollarSim::DialogCollarSim(QSettings& env, DevManager* dm, QWidget *parent
     mIconsBT.setup("bluetooth-signal", 4);
 
     on_tabWidgetConn_currentChanged(ui->tabWidgetConn->currentIndex());
+
+    ui->checkDeepSleepEnabled->setChecked(mEnv.value("CollarSim/DeepSleep").toBool());
+    ui->checkTestModeEnabled->setChecked(mEnv.value("CollarSim/TestMode").toBool());
 }
 
 
@@ -198,6 +201,8 @@ void DialogCollarSim::loadAnimals(QList<Animal *> animals)
 
 DialogCollarSim::~DialogCollarSim()
 {
+    mEnv.setValue("CollarSim/DeepSleep", ui->checkDeepSleepEnabled->isChecked());
+    mEnv.setValue("CollarSim/TestMode", ui->checkTestModeEnabled->isChecked());
     deleteMirror();
     delete ui;
 }
@@ -680,7 +685,7 @@ void DialogCollarSim::on_btnBuild_clicked()
         if( isError ) {
             gMainWindow->playSoundRes("error");
         }else {
-            gMainWindow->playSoundRes("tada");
+            gMainWindow->playSoundRes("shine");
             addOutput("Build finished!", RESPONCE_COLOR_SUCESS);
         }
 
@@ -745,7 +750,7 @@ void DialogCollarSim::on_btnFlash_clicked()
             gMainWindow->playSoundRes("error");
             qCritical() << "Flashing error!";
         }else {
-            gMainWindow->playSoundRes("done");
+            gMainWindow->playSoundRes("zip");
             addOutput("Flash finished!", RESPONCE_COLOR_SUCESS);
         }
 
@@ -754,7 +759,6 @@ void DialogCollarSim::on_btnFlash_clicked()
     });
 
 }
-
 
 
 void DialogCollarSim::on_comboErrors_activated(int index)
@@ -863,6 +867,11 @@ void DialogCollarSim::on_checkDeepSleepEnabled_toggled(bool checked)
     sendToSerial( checked? "sleep 1": "sleep 0" );
 }
 
+void DialogCollarSim::on_checkTestModeEnabled_toggled(bool checked)
+{
+    sendToSerial( checked? "test 1": "test 0" );
+}
+
 
 void DialogCollarSim::on_checkCollarsBT_toggled(bool checked)
 {
@@ -890,4 +899,6 @@ void DialogCollarSim::on_tabWidgetConn_currentChanged(int index)
     ui->editOutput->setStyleSheet( QString("background-color: black; border-image: url(:/%1.svg);").arg(image));
     ui->btnSend->setToolTip( QString("Set command to %1").arg(dst) );
 }
+
+
 

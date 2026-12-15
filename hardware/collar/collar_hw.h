@@ -37,6 +37,7 @@ private:
     static RTC_DATA_ATTR bool mIsDeepSleepEnabled;
     static RTC_DATA_ATTR Mode mMode;
     static RTC_DATA_ATTR bool mHasPosRequest;
+    static RTC_DATA_ATTR bool mIsTest;
 
 
     uint8_t mBufferUp[LORAWAN_APP_DATA_MAX_SIZE];
@@ -123,5 +124,8 @@ public:
     inline static bool isTracking(){ return Mode::Track == mMode; }
     inline static bool isIdle(){ return Mode::Idle == mMode; }
     inline static bool isResting(){ return Mode::Rest == mMode; }
+
+    inline bool isTest(){ return mIsTest; }
+    inline void setTest(bool is){ mIsTest = is;}
 };
  // #endif
