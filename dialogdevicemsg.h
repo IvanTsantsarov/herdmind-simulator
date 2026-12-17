@@ -1,8 +1,10 @@
 #ifndef DIALOGDEVICEMSG_H
 #define DIALOGDEVICEMSG_H
 
-#include "hardware/protocol.h"
+
 #include <QDialog>
+#include <QTableWidgetItem>
+#include "hardware/protocol.h"
 
 class LoraDevSim;
 class DevManager;
@@ -44,6 +46,7 @@ class DialogDeviceMsg : public QDialog
     bool changeDeviceMsgIcon(int row, Protocol::Collar::Event event, bool isOn);
     void onDeviceMessageAfter(const QByteArray &addr, const QByteArray& msg);
     void addOutput(const QString &txt);
+    void onLastSeen(LoraDevSim* dev);
 public:
     explicit DialogDeviceMsg(DevManager *devManager, QWidget *parent = nullptr);
     ~DialogDeviceMsg();
@@ -53,6 +56,7 @@ public:
     void onDeviceMessage(const QByteArray &addr, const QByteArray& msg);
 
     bool selectCollarByEUI(const QByteArray& addr);
+
 
 private slots:
     void onDeviceBtnClicked();

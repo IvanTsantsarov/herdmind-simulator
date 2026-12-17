@@ -53,7 +53,7 @@ private:
     bool mIsMale = false;
 
     Profile mProfile = LoraDevSim::Profile::None;
-    QElapsedTimer mLastSeen;
+    QDateTime mLastSeen;
 
     static uint32_t NODE_ADDR;
 
@@ -205,16 +205,11 @@ public:
     virtual void onSend() = 0; // On timeout for sending
     virtual void onSetup(){}; // On setup
     virtual void onReceive(uint8_t* data, uint32_t size) = 0; // data receiving
-    void updateLastSeen();
 
-    struct LastSeenStruct {
-        int hours = -1;
-        int minutes = -1;
-        int seconds = -1;
-    };
 
-    LastSeenStruct lastSeen();
+    QDateTime lastSeen(){ return mLastSeen; }
     QString lastSeenInfo();
+    QString lastSeenElapsed();
 
     void activate(){ mIsActivated = true; }
     inline bool isActivated(){ return mIsActivated; }
@@ -245,7 +240,6 @@ public:
 
 signals:
     void messageReceivedAndDecrypted(const QByteArray& addr, const QByteArray& msg);
-
 
 private slots:
     void onTimerStart();

@@ -76,4 +76,6 @@
 
 #define SAVE_DIR "saves"
 
+#define TIME_FORMAT "HH:mm dd.MM.yy"
+
 #endif // DEFINES_H

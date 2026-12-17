@@ -145,11 +145,9 @@ void DialogDeviceMsg::updateDevices()
             createItemButton( row, DLG_MSG_TABLE_SHOCK_COL, mIconShockOff, eui, Protocol::Collar::Event::Shock, STR1("Signal Shock (%1)", dev->name())  );
         }
 
-
-
         QString eui = dev->eui().toHex();
         QTableWidgetItem* itemRow = new QTableWidgetItem(dev->name());
-        itemRow->setToolTip(QString("0x%1 0x%2").arg(dev->addr().toHex()).arg(eui));
+        itemRow->setToolTip(QString("0x%1 0x%2 %3").arg(dev->addr().toHex()).arg(eui).arg(dev->lastSeenElapsed()));
         itemRow->setData(Qt::UserRole, eui);
         ui->tableDevices->setItem(row, DLG_MSG_TABLE_NAME_COL, itemRow);
 
@@ -239,6 +237,8 @@ void DialogDeviceMsg::onDeviceMessage(const QByteArray &addr, const QByteArray &
 
     LoraDevSim* dev = mDevManager->findByAddress(addr);
 
+    onLastSeen(dev);
+
     QString respStr = msg.toBase64();
     if( dev ) {
         addOutput(QString("Device %1 responded with %2").arg(dev->name()).arg(respStr));
@@ -263,6 +263,20 @@ bool DialogDeviceMsg::selectCollarByEUI(const QByteArray &eui)
     }
 
     return false;
+}
+
+void DialogDeviceMsg::onLastSeen(LoraDevSim* dev)
+{
+    if( !mDevsMap.contains(dev->eui())) {
+        return;
+    }
+
+    DevCon devCon = mDevsMap[dev->eui()];
+    QTableWidgetItem* itemRow = ui->tableDevices->item(devCon.mRow, DLG_MSG_TABLE_NAME_COL);
+    itemRow->setToolTip(QString("0x%1 0x%2 %3")
+                            .arg(devCon.mDev->addr().toHex())
+                            .arg(devCon.mDev->eui())
+                            .arg(devCon.mDev->lastSeenInfo()));
 }
 
 void DialogDeviceMsg::onDeviceBtnClicked()

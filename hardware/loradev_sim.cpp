@@ -75,6 +75,14 @@ void LoraDevSim::updateSendingSimulation(int msec) {
     mSendingMsec -= msec;
 }
 
+QString LoraDevSim::lastSeenInfo()
+{
+    if( !mLastSeen.isValid() ) {
+        return "Not seen";
+    }
+    return mLastSeen.toString("HH:mm dd.MM.yy");
+}
+
 
 
 QString LoraDevSim::jsonInfo(const QString& animalName)
@@ -334,7 +342,7 @@ void LoraDevSim::onDownlink(const QByteArray& phy)
         onDownlinkDecrypted(decrypted);
     } else {
         qInfo() << "Device received:" << mName << decrypted;
-        updateLastSeen();
+        mLastSeen = QDateTime::currentDateTime();
         emit messageReceivedAndDecrypted(mDevAddr, decrypted);
         onReceive( (uint8_t*)decrypted.data(), decrypted.size() );
     }
@@ -459,15 +467,6 @@ void LoraDevSim::onDownlinkDecrypted(const QByteArray &raw)
     }
 }
 
-void LoraDevSim::updateLastSeen()
-{
-    if( !mLastSeen.isValid() ) {
-        mLastSeen.start();
-        return;
-    }
-    mLastSeen.restart();
-}
-
 bool LoraDevSim::prepareToSleep(uint64_t interval, int pinBtnWake)
 {
     return true;
@@ -478,37 +477,22 @@ bool LoraDevSim::sleep()
     return true;
 }
 
-LoraDevSim::LastSeenStruct LoraDevSim::lastSeen()
+QString LoraDevSim::lastSeenElapsed()
 {
-    LastSeenStruct ls;
-
     if( !mLastSeen.isValid() ) {
-        return ls;
+        return "";
     }
 
-    qint64 elapsed = mLastSeen.elapsed();
+    qint64 elapsed = mLastSeen.msecsTo(QDateTime::currentDateTime());
     qint64 sec = elapsed / 1000;
     qint64 mins = sec / 60;
     qint64 hours = mins / 60;
     mins -= hours * 60;
     sec -= hours * 60 + mins * 60;
 
-    ls.hours = hours;
-    ls.minutes = mins;
-    ls.seconds = sec;
-    return ls;
-}
-
-QString LoraDevSim::lastSeenInfo()
-{
-    LastSeenStruct ls = lastSeen();
-    if( ls.hours < 0) {
-        return "Not seen";
-    }
-
-    return QString("%1:%2:%3").arg(ls.hours)
-        .arg(QString(ls.minutes < 10 ? "0%1" : "%1").arg(ls.minutes))
-        .arg(QString(ls.seconds < 10 ? "0%1" : "%1").arg(ls.seconds));
+    return QString("%1:%2:%3").arg(hours)
+        .arg(QString(mins < 10 ? "0%1" : "%1").arg(mins))
+        .arg(QString(sec < 10 ? "0%1" : "%1").arg(sec));
 }
 
 QString LoraDevSim::profileString()
