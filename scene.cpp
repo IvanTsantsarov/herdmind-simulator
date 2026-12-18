@@ -792,10 +792,10 @@ void SelectableItem::startPulseAnimation() {
 QVariant SelectableItem::itemChange(GraphicsItemChange change, const QVariant &v) {
 
     if (change == ItemSelectedHasChanged) {
-        qDebug() << "has changed";
+        // qDebug() << "Scene Item selection has changed";
     }else
     if (change == ItemSelectedChange) {
-        qDebug() << "changed" << v.toBool();
+        //qDebug() << "Scene Item selection changed:" << v.toBool();
         if (v.toBool()) {
             startPulseAnimation();   // trigger when selected
             onSelection();

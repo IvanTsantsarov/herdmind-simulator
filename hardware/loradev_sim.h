@@ -210,6 +210,7 @@ public:
     QDateTime lastSeen(){ return mLastSeen; }
     QString lastSeenInfo();
     QString lastSeenElapsed();
+    void updateLastSeen();
 
     void activate(){ mIsActivated = true; }
     inline bool isActivated(){ return mIsActivated; }

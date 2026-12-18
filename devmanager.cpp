@@ -425,10 +425,12 @@ void DevManager::onDeviceMessageMqtt(const QJsonObject& jobj)
         return;
     }
 
+    dev->updateLastSeen();
+
     QByteArray msg = QByteArray::fromBase64( jobj["data"].toString().toUtf8());
 
     if( msg.size() < Protocol::Collar::sizeSmall() ) {
-        qWarning() << "Message too small:" << jobj;
+        qCritical() << "Device" << dev->eui() << "error! Message too small:" << jobj;
         return;
     }
 

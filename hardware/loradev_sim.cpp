@@ -285,6 +285,8 @@ void LoraDevSim::onDownlink(const QByteArray& phy)
         return;
     }
 
+    updateLastSeen();
+
     quint8 fCtrl = static_cast<quint8>(phy[5]);
     quint8 fOptsLen = fCtrl & 0x0F;
 
@@ -342,7 +344,6 @@ void LoraDevSim::onDownlink(const QByteArray& phy)
         onDownlinkDecrypted(decrypted);
     } else {
         qInfo() << "Device received:" << mName << decrypted;
-        mLastSeen = QDateTime::currentDateTime();
         emit messageReceivedAndDecrypted(mDevAddr, decrypted);
         onReceive( (uint8_t*)decrypted.data(), decrypted.size() );
     }
@@ -493,6 +494,11 @@ QString LoraDevSim::lastSeenElapsed()
     return QString("%1:%2:%3").arg(hours)
         .arg(QString(mins < 10 ? "0%1" : "%1").arg(mins))
         .arg(QString(sec < 10 ? "0%1" : "%1").arg(sec));
+}
+
+void LoraDevSim::updateLastSeen()
+{
+    mLastSeen = QDateTime::currentDateTime();
 }
 
 QString LoraDevSim::profileString()
