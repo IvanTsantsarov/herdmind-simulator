@@ -19,4 +19,9 @@ extern uint8_t female_12x12[];
 extern uint8_t ble_14x12[];
 extern uint8_t ble_conn_14x12[];
 
+extern uint8_t pos_16x16[];
+extern uint8_t rest_16x16[];
+extern uint8_t idle_16x16[];
+extern uint8_t track_16x16[];
+
 #endif // RES_H

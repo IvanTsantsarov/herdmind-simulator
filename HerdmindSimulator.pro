@@ -205,8 +205,15 @@ DISTFILES += \
     res/battery_no.png \
     res/cut.mp3 \
     res/environment.ini \
+    res/idle.pixil \
+    res/idle.png \
     res/lora.png \
+    res/pos.pixil \
+    res/pos.png \
+    res/pos2.pixil \
     res/radar.svg \
+    res/rest.pixil \
+    res/rest.png \
     res/satellite.pixil \
     res/satellite_no.pixil \
     res/satellite_no.png \
@@ -218,6 +225,9 @@ DISTFILES += \
     res/start.mp3 \
     res/tower.pixil \
     res/tower.png \
+    res/trace.pixil \
+    res/track.pixil \
+    res/track.png \
     trash.txt
 
 RESOURCES += \

@@ -453,10 +453,26 @@ void Collar::screenUpdateProduct(bool isFlush)
     DBG("Screen LOADING updated.");
 }
 
+int gi = 0;
 
 void Collar::screenUpdateInfo(bool isFlush)
 {
     mScreen->clear();
+
+    int o = FONT_CY/4;
+    int sz = 16;
+
+    switch(mode()) {
+    case Mode::Rest:
+        mScreen->drawArray( o, o, sz, sz, rest_16x16);
+        break;
+    case Mode::Idle:
+        mScreen->drawArray( o, o, sz, sz, idle_16x16);
+        break;
+    case Mode::Track:
+        mScreen->drawArray( o, o, sz, sz, track_16x16);
+        break;
+    }
 
     Screen::CenterH c = mScreen->drawTextTableCenterH( 1, animalName(), 6 );
     mScreen->drawArray( c.x2 + 2*FONT_CX, 4, 12, 12, isMale() ? male_12x12 : female_12x12);

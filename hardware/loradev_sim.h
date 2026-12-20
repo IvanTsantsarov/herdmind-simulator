@@ -46,6 +46,7 @@ public:
 private:
 
     const bool mIsSimulation;
+
     Mode mMode = Mode::Idle;
 
     QString mName;
@@ -105,6 +106,7 @@ private:
     bool mHasPosRequest = false;
 
 protected:
+
     bool mIsTest = false;
     bool isVirtual = true;
     RxInfo mRxInfo;
@@ -238,6 +240,8 @@ public:
 
     inline bool isTest(){ return mIsTest; }
     inline void setTest(bool is){ mIsTest = is;}
+
+    inline Mode mode(){ return mMode; }
 
 signals:
     void messageReceivedAndDecrypted(const QByteArray& addr, const QByteArray& msg);

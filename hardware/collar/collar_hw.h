@@ -121,6 +121,8 @@ public:
     static void setModeIdle();
     static void setModeResting();
 
+    inline static Mode mode(){ return mMode; }
+
     inline static bool isTracking(){ return Mode::Track == mMode; }
     inline static bool isIdle(){ return Mode::Idle == mMode; }
     inline static bool isResting(){ return Mode::Rest == mMode; }
