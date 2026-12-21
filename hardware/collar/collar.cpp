@@ -827,19 +827,23 @@ void Collar::onReceive(uint8_t *data, uint32_t size)
 
     case Protocol::Collar::Event::Track:
         setModeTracking();
+        mSound->play("F5F5F5", 100);
         break;
 
     case Protocol::Collar::Event::Idle:
         setModeIdle();
+        mSound->play("F5F5", 200);
         break;
 
     case Protocol::Collar::Event::Rest:
         setModeResting();
+        mSound->play("F5", 300);
         break;
 
     case Protocol::Collar::Event::Pos:
         requestPosition();
         mGPS->setup();
+        mSound->play("F4F5", 200);
         break;
 
     // default: assert(0);
