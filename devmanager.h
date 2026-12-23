@@ -5,11 +5,12 @@
 #include <QSettings>
 #include <QJsonArray>
 
+#include "log.h"
+
 class LoraDevSim;
 class Gateway;
 class ApiRest;
 class ApiMqtt;
-
 
 class DevManager : public QObject
 {
@@ -73,6 +74,7 @@ class DevManager : public QObject
 
     static int bytesByDataRate(int dr);
 
+    Log mMsgLog;
 
 
 protected:

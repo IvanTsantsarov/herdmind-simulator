@@ -97,6 +97,7 @@ SOURCES += \
     hardware/tools.cpp \
     herd.cpp \
     herd_simulation.cpp \
+    log.cpp \
     main.cpp \
     mainwindow.cpp \
     mainwindow_simulation.cpp \
@@ -160,6 +161,7 @@ HEADERS += \
     hardware/protocol.h \
     hardware/tools.h \
     herd.h \
+    log.h \
     macros_str.h \
     mainwindow.h \
     meadow.h \

@@ -3,13 +3,15 @@
 
 #include "hardware/gateway/gateway.h"
 #include "hardware/protocol.h"
-#include "hardware/defines.h"
 #include "network.h"
 #include "mainwindow.h"
 #include "devmanager.h"
 #include "apirest.h"
 #include "apimqtt.h"
-#include "herd.h"
+
+
+#define DEVMAN_MSG_LOG_NAME "devmsg"
+#define DEVMAN_MSG_LOG_SIZE (10*1024*1024)
 
 ///////////////////////////////////////////////////////////////////////////
 // Currently supporting only ABP (Activation By Personalization)
@@ -18,14 +20,15 @@
 // Further communitions is made trough MQTT (mApiMqtt)
 ///////////////////////////////////////////////////////////////////////////
 
-
-DevManager::DevManager(const QSettings &settings, bool isSimulation) : mIsSimulation(isSimulation)
+DevManager::DevManager(const QSettings &settings, bool isSimulation) : mIsSimulation(isSimulation), mMsgLog(DEVMAN_MSG_LOG_NAME, true)
 {
     // Create rest api object
     mApiRest = new ApiRest(settings, this);
 
     // Create Mqtt client class
     mApiMqtt = new ApiMqtt(settings, this);
+
+    Q_ASSERT(mMsgLog.create(true, DEVMAN_MSG_LOG_SIZE));
 
     connect( mApiMqtt, &Mqtt::connected, this, &DevManager::onConnectedMqtt );
 }
@@ -465,13 +468,13 @@ void DevManager::onDeviceMessageMqtt(const QJsonObject& jobj)
             break;
 */
         case Protocol::Collar::Event::Small:
-            qInfo() << dev->name() << ":"
+            mMsgLog << dev->name() << ":"
                     << timeStamp
                     << "Bat:" << package.mBattery
                     << "rssi:" << dev->rxInfo().rssi() << "snr:" << dev->rxInfo().snr() << "ss:" << ((Collar*)dev)->signalStrength();
             break;
         case Protocol::Collar::Event::Full:
-            qInfo() << QStringLiteral(u"\u2316") << dev->name() << ":"
+            mMsgLog << QStringLiteral(u"\u2316") << dev->name() << ":"
                     << timeStamp
                     << QString( "%1,%2").arg(package.decodeLat()).arg(package.decodeLon())
                     << "Bat:" << package.mBattery

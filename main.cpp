@@ -14,7 +14,12 @@
 
 #include "dialoginitial.h"
 
+#include "log.h"
+
 #define ENVIRONMENT_INI "environment.ini"
+
+
+Log gLog("system", false, false);
 
 SimTimer gSimTimerObject;
 SimTools* gSimTools = nullptr;
@@ -38,21 +43,25 @@ void gMessagehHandler(QtMsgType type, const QMessageLogContext &context, const Q
         if( console->isDebugInfo() ) {
             console->debug(msg);
         }
+        gLog << "DBG:" << msg;
         break;
     case QtInfoMsg:
         console->info(msg);
+        gLog << "INF:" << msg;
         break;
     case QtWarningMsg:
         console->warning(msg);
+        gLog << "WAR:" << msg;
         break;
     case QtCriticalMsg:
         console->error(msg);
         gMainWindow->onError(msg);
-
+        gLog << "ERR:" << msg;
         break;
     case QtFatalMsg:
         console->fatal(msg);
         gMainWindow->errorMsgBox(msg);
+        gLog << "FAT:" << msg;
         break;
     }
 }
