@@ -14,11 +14,12 @@ class Log : public QObject
 {
     Q_OBJECT
 
-    const QString mPath;
+    const QString mName;
     QFile* mFile = nullptr;
     QTextStream* mStream = nullptr;
     bool mIsSendToInfo, mIsUseQDebug;
     void clear();
+    QString makePath(const QString& name, int suffix = -1 );
 public:
     explicit Log(const QString& name, bool sendToInfo = true, bool useQDebug = true, QObject *parent = nullptr);
     virtual ~Log();

@@ -21,6 +21,7 @@
 
 Log gLog("system", false, false);
 
+
 SimTimer gSimTimerObject;
 SimTools* gSimTools = nullptr;
 
@@ -68,6 +69,11 @@ void gMessagehHandler(QtMsgType type, const QMessageLogContext &context, const Q
 
 int main(int argc, char *argv[])
 {
+    if( !gLog.create(false)) {
+        printf("\n*** Log fatal error. Bye! ***\n");
+        return -1;
+    }
+
     gOoriginalHandler = qInstallMessageHandler(gMessagehHandler);
 
     CLI::initCommands();

@@ -7,9 +7,9 @@
 #include "simtools.h"
 
 Log::Log(const QString& name, bool sendToInfo, bool useQDebug, QObject *parent)
-    : QObject{parent}, mPath{name}, mIsSendToInfo(sendToInfo), mIsUseQDebug(useQDebug)
+    : QObject{parent}, mName{name}, mIsSendToInfo(sendToInfo), mIsUseQDebug(useQDebug)
 {
-    mFile = new QFile(mPath);
+
 }
 
 Log::~Log()
@@ -30,20 +30,29 @@ void Log::clear()
     }
 }
 
+QString Log::makePath(const QString &name, int suffix)
+{
+    if( suffix < 0 ) {
+        return QString("%1/%2.log").arg(LOG_DIR).arg(mName);
+    }
+    return QString("%1/%2_%3.log").arg(LOG_DIR).arg(mName).arg(suffix);
+}
+
 
 bool Log::create(bool isAppend, size_t maxSizeCount)
 {
     // Log should be created only once
     clear();
 
-    QDir dir(LOG_DIR);
+    QDir dir = QDir::current();
+
     if( !dir.exists(LOG_DIR) ) {
         if( !dir.mkdir(LOG_DIR))
         {
             if( mIsUseQDebug ) {
                 qCritical() << "[LOG]Cannot create dir:" << dir.path();
             }else {
-                printf("Error:[LOG]Cannot create dir:%s",dir.path().toLocal8Bit().data());
+                printf("Error:[LOG]Cannot create dir:%s\n",dir.path().toLocal8Bit().data());
             }
             return false;
         }
@@ -54,7 +63,7 @@ bool Log::create(bool isAppend, size_t maxSizeCount)
     if( isAppend ) {
         // Append to the old file
         flags = QIODeviceBase::Append;
-        finalPath = mPath;
+        finalPath = makePath(mName);
 
         // if the file exists and it's size is larger then maxSizeCount
         // cut the start of the file
@@ -67,7 +76,7 @@ bool Log::create(bool isAppend, size_t maxSizeCount)
                     if( mIsUseQDebug ) {
                         qCritical() << "[LOG]Cannot read:" << finalPath;
                     }else {
-                        printf("Error:[LOG]Cannot read:%s",finalPath.toLocal8Bit().data());
+                        printf("Error:[LOG]Cannot read:%s\n",finalPath.toLocal8Bit().data());
                     }
                     return false;
                 }
@@ -76,7 +85,7 @@ bool Log::create(bool isAppend, size_t maxSizeCount)
                     if( mIsUseQDebug ) {
                         qCritical() << "[LOG]Cannot overwrite:" << finalPath;
                     }else {
-                        printf("Error:[LOG]Cannot overwrite:%s",finalPath.toLocal8Bit().data());
+                        printf("Error:[LOG]Cannot overwrite:%s\n",finalPath.toLocal8Bit().data());
                     }
                 }
             }
@@ -87,11 +96,11 @@ bool Log::create(bool isAppend, size_t maxSizeCount)
         flags = QIODeviceBase::WriteOnly;
 
         // Find last available file in the sequence
-        QString firstFile = QString("%10.log");
+        QString firstFile = makePath(mName, 0);
         finalPath = firstFile;
         size_t i = 0;
         while(i < maxSizeCount && QFile::exists(finalPath)) {
-            finalPath = QString("%1%2.log").arg(mPath).arg(i++);
+            finalPath = makePath(mName, ++i);
         }
 
         if( i == maxSizeCount ) {
@@ -102,30 +111,32 @@ bool Log::create(bool isAppend, size_t maxSizeCount)
                 if( mIsUseQDebug ) {
                     qCritical() << "[LOG]Cannot remove first:" << firstFile;
                 }else {
-                    printf("Error:[LOG]Cannot remove first:%s",firstFile.toLocal8Bit().data());
+                    printf("Error:[LOG]Cannot remove first:%s\n",firstFile.toLocal8Bit().data());
                 }
                 return false;
             }
 
             for(size_t i = 0; i < maxSizeCount; i ++) {
-                QString currentFile = QString("%1%2.log").arg(mPath).arg(i);
-                QString nextFile = QString("%1%2.log").arg(mPath).arg(i+1);
+                QString currentFile = makePath(mName, i);
+                QString nextFile = makePath(mName, i+1);
                 if( !QFile::rename(nextFile, currentFile) ) {
                     if( mIsUseQDebug ) {
                         qCritical() << "[LOG]Cannot rename:" << nextFile << "to:" << currentFile;
                     }else {
-                        printf("Error:[LOG]Cannot rename:%s to %s",nextFile.toLocal8Bit().data(), currentFile.toLocal8Bit().data());
+                        printf("Error:[LOG]Cannot rename:%s to %s\n",nextFile.toLocal8Bit().data(), currentFile.toLocal8Bit().data());
                     }
                 }
             }
         }
     }
 
+    mFile = new QFile(finalPath);
+
     if( !mFile->open(flags) ){
         if( mIsUseQDebug ) {
             qCritical() << "[LOG]Error opening:" << finalPath;
         }else {
-            printf("Error:[LOG]Error opening:%s",finalPath.toLocal8Bit().data());
+            printf("Error:[LOG]Error opening:%s\n",finalPath.toLocal8Bit().data());
         }
         return false;
     }
@@ -135,7 +146,7 @@ bool Log::create(bool isAppend, size_t maxSizeCount)
     if( mIsUseQDebug ) {
         qDebug() << "[LOG] Created:" << finalPath;
     }else {
-        printf("Debug:[LOG]Created:%s",finalPath.toLocal8Bit().data());
+        printf("Debug:[LOG]Created:%s\n",finalPath.toLocal8Bit().data());
     }
 
     return true;
