@@ -19,15 +19,16 @@ Log::~Log()
 
 void Log::clear()
 {
+    if(mStream) {
+        delete mStream;
+        mStream = nullptr;
+    }
+
     if( mFile ) {
         delete mFile;
         mFile = nullptr;
     }
 
-    if(mStream) {
-        delete mStream;
-        mStream = nullptr;
-    }
 }
 
 QString Log::makePath(const QString &name, int suffix)

@@ -74,7 +74,11 @@ int main(int argc, char *argv[])
         return -1;
     }
 
+    gLog << "edno" << "dve" << "tri";
+
     gOoriginalHandler = qInstallMessageHandler(gMessagehHandler);
+
+    gLog << "4etiri" << "pet" << "shes";
 
     CLI::initCommands();
 
