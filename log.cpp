@@ -31,7 +31,7 @@ void Log::clear()
 
 }
 
-QString Log::makePath(const QString &name, int suffix)
+QString Log::makePath(int suffix)
 {
     if( suffix < 0 ) {
         return QString("%1/%2.log").arg(LOG_DIR).arg(mName);
@@ -61,16 +61,18 @@ bool Log::create(bool isAppend, size_t maxSizeCount)
 
     QIODevice::OpenMode flags;
     QString finalPath;
+    qint64 fileSize = 0;
     if( isAppend ) {
         // Append to the old file
         flags = QIODeviceBase::Append;
-        finalPath = makePath(mName);
+        finalPath = makePath();
 
         // if the file exists and it's size is larger then maxSizeCount
         // cut the start of the file
         if( QFile::exists(finalPath) ) {
             QFileInfo fi(finalPath);
-            if( static_cast<size_t>(fi.size()) > maxSizeCount ) {
+            fileSize = fi.size();
+            if( static_cast<size_t>(fileSize) > maxSizeCount ) {
                 bool isOk = false;
                 QByteArray content = SimTools::fileRead(finalPath, &isOk);
                 if( !isOk) {
@@ -97,17 +99,20 @@ bool Log::create(bool isAppend, size_t maxSizeCount)
         flags = QIODeviceBase::WriteOnly;
 
         // Find last available file in the sequence
-        QString firstFile = makePath(mName, 0);
-        finalPath = firstFile;
-        size_t i = 0;
-        while(i < maxSizeCount && QFile::exists(finalPath)) {
-            finalPath = makePath(mName, ++i);
+        size_t lastIndex = maxSizeCount;
+        for(size_t i = 0; i < maxSizeCount; i++ ) {
+            finalPath = makePath(i);
+            if( !QFile::exists(finalPath) ) {
+                lastIndex = i;
+                break;
+            }
         }
 
-        if( i == maxSizeCount ) {
+        if( lastIndex == maxSizeCount ) {
             // if count of the files exceeds max
             // remove first one and rename each file in the sequence
 
+            QString firstFile = makePath(0);
             if( !QFile::remove(firstFile) ) {
                 if( mIsUseQDebug ) {
                     qCritical() << "[LOG]Cannot remove first:" << firstFile;
@@ -117,9 +122,9 @@ bool Log::create(bool isAppend, size_t maxSizeCount)
                 return false;
             }
 
-            for(size_t i = 0; i < maxSizeCount; i ++) {
-                QString currentFile = makePath(mName, i);
-                QString nextFile = makePath(mName, i+1);
+            for(size_t i = 0; i < (maxSizeCount-1); i ++) {
+                QString currentFile = makePath(i);
+                QString nextFile = makePath(i+1);
                 if( !QFile::rename(nextFile, currentFile) ) {
                     if( mIsUseQDebug ) {
                         qCritical() << "[LOG]Cannot rename:" << nextFile << "to:" << currentFile;
@@ -143,6 +148,11 @@ bool Log::create(bool isAppend, size_t maxSizeCount)
     }
 
     mStream = new QTextStream(mFile);
+
+    if( isAppend && fileSize ) {
+        // add new line in the begining of the file if it's not empty
+        *mStream << '\n';
+    }
 
     if( mIsUseQDebug ) {
         qDebug() << "[LOG] Created:" << finalPath;

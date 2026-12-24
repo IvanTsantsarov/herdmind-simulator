@@ -19,7 +19,7 @@ class Log : public QObject
     QTextStream* mStream = nullptr;
     bool mIsSendToInfo, mIsUseQDebug;
     void clear();
-    QString makePath(const QString& name, int suffix = -1 );
+    QString makePath(int suffix = -1 );
     uint mNestedCalls = 0;
 public:
     explicit Log(const QString& name, bool sendToInfo = true, bool useQDebug = true, QObject *parent = nullptr);
@@ -28,44 +28,46 @@ public:
 
     class Line
     {
-        QTextStream* mStream = nullptr;
-        bool mIsStore = false;
         QString mStore;
+        bool mIsInfo = false;
+        QTextStream* mStream = nullptr;
 
     public:
-        explicit Line(QTextStream* stream, bool isStore)
-            : mStream(stream), mIsStore{isStore}
-        {}
 
-        Line(Line&& other) noexcept
-            : mStream(std::exchange(other.mStream, nullptr))
-        {}
+        // called by Log class
+        Line(const QString& str, QTextStream* stream, bool isInfo = false) noexcept
+        {
+            mStore = str;
+            mStream = stream;
+            mIsInfo = isInfo;
+        }
 
-        Line(const Line&) = delete;
-        Line& operator=(const Line&) = delete;
-        Line& operator=(Line&&) = delete;
+        // called by other Line class
+        Line(const Line& other) noexcept
+        {
+            mStore = other.mStore;
+            mStream = other.mStream;
+            mIsInfo = other.mIsInfo;
+        }
+
 
         ~Line()
         {
-            if (mStream) {
-                *mStream << Qt::endl;
+            *mStream << mStore;
 
-                if( mIsStore ) {
-                    mStore.append("\n");
-                }
+            if( mIsInfo ) {
+                qInfo() << mStore;
             }
+
+            *mStream << '\n';
+            mStream->flush();
         }
 
         template <typename T>
         Line& operator<<(const T& value)
         {
-            Q_ASSERT(mStream);
-            *mStream << value << ' ';
-            if( mIsStore ) {
-                mStore.append(QString("%1").arg(value));
-                mStore.append(" ");
-            }
-
+            mStore.append(" ");
+            mStore.append(QString("%1").arg(value));
             return *this;
         }
 
@@ -76,14 +78,7 @@ public:
     Line operator<<(const T& value)
     {
         Q_ASSERT(mStream);
-
-        Line line(mStream, mIsSendToInfo);
-        line << value;
-
-        if( mIsSendToInfo ) {
-            qInfo() << line.store();
-        }
-
+        Line line(value, mStream, mIsSendToInfo);
         return line;
     }
 
