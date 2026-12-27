@@ -21,6 +21,13 @@ HerdMind Simulator is a Qt/C++ desktop application for developing and testing He
 ### Desktop application
 
 - Qt with the modules used by the project: **Core, GUI, Widgets, Positioning, Network, MQTT and SerialPort**
+```bash
+sudo apt update && sudo apt install -y \
+  build-essential gdb cmake pkg-config \
+  libgl1-mesa-dev libglu1-mesa-dev \
+  libxcb-cursor0 libxkbcommon-x11-0 libxcb-xinerama0
+```
+
 - C++17-compatible compiler and Qt build tools (`qmake`, `make`)
 - OpenSSL crypto library (`-lcrypto`)
 - A supported desktop environment for the Qt GUI
