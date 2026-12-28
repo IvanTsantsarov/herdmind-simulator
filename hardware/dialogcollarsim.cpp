@@ -518,6 +518,10 @@ void DialogCollarSim::on_btnStore_clicked()
     mMirror->setIsMale(mAnimal->isMale());
     mMirror->setKeysHex( ui->editEui->text(), ui->editAddr->text(), ui->editAKey->text(), ui->editNKey->text());
     mMirror->setAddrStrBT(ui->editAddrBT->text());
+    if( ui->checkAddr->isChecked() ) {
+        QString addr = ui->editAddr->text();
+        mMirror->setAddrHex(addr.toLatin1());
+    }
     mAnimal->putCollar(mMirror);
     mPrevAnimal = mAnimal->name();
 

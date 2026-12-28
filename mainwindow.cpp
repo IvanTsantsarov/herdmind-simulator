@@ -30,7 +30,7 @@
 
 MainWindow* gMainWindow = nullptr;
 
-MainWindow::MainWindow(bool isSim, QSettings &env, QSettings &settings, QWidget *parent)
+MainWindow::MainWindow(bool isSim, QSettings &env, QSettings &settings, bool isExternalSettings, QWidget *parent)
     : QMainWindow(parent), mIsSimulation(isSim), mEnv(env), mSettings(settings)
     , ui(new Ui::MainWindow)
 {
@@ -46,7 +46,7 @@ MainWindow::MainWindow(bool isSim, QSettings &env, QSettings &settings, QWidget 
     ui->groupSimulation->setVisible(mIsSimulation);
     ui->btnAdd->setVisible(!mIsSimulation);
 
-    mDlgSettings = new DialogSettings(settings, this);
+    mDlgSettings = new DialogSettings(settings, isExternalSettings, this);
     if( !mDlgSettings->checkValues()) {
         mDlgSettings->exec();
     }

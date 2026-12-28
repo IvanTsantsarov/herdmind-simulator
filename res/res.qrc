@@ -80,5 +80,6 @@
         <file>test.svg</file>
         <file>zip.ogg</file>
         <file>shine.ogg</file>
+        <file>cow.svg</file>
     </qresource>
 </RCC>

@@ -130,7 +130,7 @@ int main(int argc, char *argv[])
 
     gSimTools = new SimTools(settings);
 
-    MainWindow w(dlgInit.isSimulation(),env,settings);
+    MainWindow w(dlgInit.isSimulation(),env, settings, !dlgInit.isLocal()) ;
     w.show();
 
     return a.exec();

@@ -29,6 +29,11 @@ void DialogSettings::loadSettings()
     ui->editGatewayId->setText(mSettings.value("Chirpstack/gatewayId").toString());
     ui->editApiKey->setText(mSettings.value("Chirpstack/apiKey").toString());
     ui->editTenantKey->setText(mSettings.value("Chirpstack/tenantKey").toString());
+
+    if( mIsExternal ) {
+        TODO::
+    }
+
 }
 
 void DialogSettings::saveSettings()
@@ -40,6 +45,10 @@ void DialogSettings::saveSettings()
     mSettings.setValue("Chirpstack/gatewayId", ui->editGatewayId->text());
     mSettings.setValue("Chirpstack/apiKey", ui->editApiKey->text());
     mSettings.setValue("Chirpstack/tenantKey", ui->editTenantKey->text());
+
+    if( mIsExternal ) {
+        TODO::
+    }
 
     mSettings.sync();
 
@@ -74,12 +83,15 @@ void DialogSettings::error(const QString &str, QWidget* w)
     w->setFocus();
 }
 
-DialogSettings::DialogSettings(QSettings& s, QWidget *parent)
+DialogSettings::DialogSettings(QSettings& s, bool isExternal, QWidget *parent)
     : QDialog(parent),
     mSettings(s),
     ui(new Ui::DialogSettings)
 {
     ui->setupUi(this);
+    mIsExternal = isExternal;
+    ui->labelURL->setVisible(isExternal);
+    ui->editURL->setVisible(isExternal);
     connect(ui->btnImport, &QPushButton::clicked, this, &DialogSettings::onBtnImportClicked);
     loadSettings();
 }
@@ -202,6 +214,10 @@ void DialogSettings::onBtnImportClicked()
     ui->editGatewayId->setText(import.value("Chirpstack/gatewayId").toString());
     ui->editApiKey->setText(import.value("Chirpstack/apiKey").toString());
     ui->editTenantKey->setText(import.value("Chirpstack/tenantKey").toString());
+
+    if( mIsExternal ) {
+        TODO::
+    }
 
     checkValues();
 }

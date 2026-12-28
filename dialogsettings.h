@@ -16,6 +16,7 @@ class DialogSettings : public QDialog
     QSettings& mSettings;
     QWidget* mLastErrorWidget = nullptr;
     QColor mLastErrorColor;
+    bool mIsExternal = false;
 
     QColor setColor(QWidget* w, const QColor& newColor);
 
@@ -28,7 +29,7 @@ class DialogSettings : public QDialog
 
     void error(const QString& str, QWidget *w);
 public:
-    explicit DialogSettings(QSettings& s, QWidget *parent);
+    explicit DialogSettings(QSettings& s, bool isExternal, QWidget *parent);
     ~DialogSettings();
 
     bool checkValues();

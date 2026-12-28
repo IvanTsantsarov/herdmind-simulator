@@ -16,49 +16,91 @@
   <layout class="QGridLayout" name="gridLayout_2">
    <item row="1" column="0">
     <layout class="QGridLayout" name="gridLayout">
-     <item row="0" column="1">
-      <widget class="QLineEdit" name="editAppId">
-       <property name="toolTip">
-        <string>Chirpstack web UI &quot;Tenant/Applications&quot; menu</string>
-       </property>
-      </widget>
-     </item>
-     <item row="4" column="1">
+     <item row="6" column="1">
       <widget class="Line" name="line">
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
        </property>
       </widget>
      </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="label_5">
+     <item row="7" column="0">
+      <widget class="QLabel" name="label_6">
        <property name="text">
-        <string>Tenant ID</string>
+        <string>Api Key</string>
        </property>
       </widget>
      </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="label_4">
-       <property name="text">
-        <string>Collar Profile ID</string>
-       </property>
-      </widget>
-     </item>
-     <item row="1" column="1">
+     <item row="3" column="1">
       <widget class="QLineEdit" name="editTenantId">
        <property name="toolTip">
         <string>Chirpstack web UI &quot;Network Server/Tenants&quot; menu</string>
        </property>
       </widget>
      </item>
+     <item row="5" column="0">
+      <widget class="QLabel" name="label_3">
+       <property name="text">
+        <string>Gateway ID</string>
+       </property>
+      </widget>
+     </item>
      <item row="2" column="1">
+      <widget class="QLineEdit" name="editAppId">
+       <property name="toolTip">
+        <string>Chirpstack web UI &quot;Tenant/Applications&quot; menu</string>
+       </property>
+      </widget>
+     </item>
+     <item row="7" column="1">
+      <widget class="QLineEdit" name="editApiKey">
+       <property name="toolTip">
+        <string>Chirpstack web UI &quot;Network Server/API Keys&quot; menu</string>
+       </property>
+      </widget>
+     </item>
+     <item row="8" column="1">
+      <widget class="QLineEdit" name="editTenantKey">
+       <property name="toolTip">
+        <string>Chirpstack web UI &quot;Tenant/API Keys&quot; menu</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="label">
+       <property name="text">
+        <string>APP ID</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="label_5">
+       <property name="text">
+        <string>Tenant ID</string>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="0">
+      <widget class="QLabel" name="label_4">
+       <property name="text">
+        <string>Collar Profile ID</string>
+       </property>
+      </widget>
+     </item>
+     <item row="5" column="1">
+      <widget class="QLineEdit" name="editGatewayId">
+       <property name="toolTip">
+        <string>Chirpstack web UI &quot;Tenant/Gateways&quot; menu</string>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="1">
       <widget class="QLineEdit" name="editCollarProfileId">
        <property name="toolTip">
         <string>Chirpstack web UI &quot;Tenant/Device Profiles&quot; menu</string>
        </property>
       </widget>
      </item>
-     <item row="6" column="0">
+     <item row="8" column="0">
       <widget class="QLabel" name="label_2">
        <property name="text">
         <string>Tenant Key</string>
@@ -66,44 +108,16 @@
       </widget>
      </item>
      <item row="0" column="0">
-      <widget class="QLabel" name="label">
+      <widget class="QLabel" name="labelURL">
        <property name="text">
-        <string>APP ID</string>
+        <string>URL</string>
        </property>
       </widget>
      </item>
-     <item row="3" column="1">
-      <widget class="QLineEdit" name="editGatewayId">
+     <item row="0" column="1">
+      <widget class="QLineEdit" name="editURL">
        <property name="toolTip">
-        <string>Chirpstack web UI &quot;Tenant/Gateways&quot; menu</string>
-       </property>
-      </widget>
-     </item>
-     <item row="6" column="1">
-      <widget class="QLineEdit" name="editTenantKey">
-       <property name="toolTip">
-        <string>Chirpstack web UI &quot;Tenant/API Keys&quot; menu</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="0">
-      <widget class="QLabel" name="label_3">
-       <property name="text">
-        <string>Gateway ID</string>
-       </property>
-      </widget>
-     </item>
-     <item row="5" column="0">
-      <widget class="QLabel" name="label_6">
-       <property name="text">
-        <string>Api Key</string>
-       </property>
-      </widget>
-     </item>
-     <item row="5" column="1">
-      <widget class="QLineEdit" name="editApiKey">
-       <property name="toolTip">
-        <string>Chirpstack web UI &quot;Network Server/API Keys&quot; menu</string>
+        <string>Chirpstack web UI &quot;Tenant/Applications&quot; menu</string>
        </property>
       </widget>
      </item>

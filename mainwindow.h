@@ -67,7 +67,7 @@ class MainWindow : public QMainWindow
     bool mCountPercentageToggled = false;
 
 public:
-    MainWindow(bool isSim, QSettings &env, QSettings &settings, QWidget *parent = nullptr);
+    MainWindow(bool isSim, QSettings &env, QSettings &settings, bool isExternalSettings, QWidget *parent = nullptr);
     ~MainWindow();
 
     inline bool isSimulation(){ return mIsSimulation; }
