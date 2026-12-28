@@ -1,4 +1,5 @@
 #include <QMessageBox>
+#include <QFileDialog>
 #include <QToolTip>
 #include "mainwindow.h"
 #include "dialogsettings.h"
@@ -78,6 +79,7 @@ DialogSettings::DialogSettings(QSettings& s, QWidget *parent)
     ui(new Ui::DialogSettings)
 {
     ui->setupUi(this);
+    connect(ui->btnImport, &QPushButton::clicked, this, &DialogSettings::onBtnImportClicked);
     loadSettings();
 }
 
@@ -162,5 +164,24 @@ void DialogSettings::on_btnOk_clicked()
 
     gMainWindow->onDlgSettingsChanged();
     close();
+}
+
+
+void DialogSettings::onBtnImportClicked()
+{
+    QString path = QFileDialog::getOpenFileName(this, "Select ini file", "", tr("Settings (*.ini)"));
+    if( path.isEmpty() ) {
+        return;
+    }
+
+    QSettings import(path);
+
+    ui->editAppId->setText(import.value("Chirpstack/appId").toString());
+    ui->editTenantId->setText(import.value("Chirpstack/tenantId").toString());
+    // ui->editBolusProfileId->setText(import.value("Chirpstack/bolusProfileId").toString());
+    ui->editCollarProfileId->setText(import.value("Chirpstack/collarProfileId").toString());
+    ui->editGatewayId->setText(import.value("Chirpstack/gatewayId").toString());
+    ui->editApiKey->setText(import.value("Chirpstack/apiKey").toString());
+    ui->editTenantKey->setText(import.value("Chirpstack/tenantKey").toString());
 }
 

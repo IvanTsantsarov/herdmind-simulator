@@ -39,6 +39,8 @@ private slots:
 
     void on_btnOk_clicked();
 
+    void onBtnImportClicked();
+
 private:
     Ui::DialogSettings *ui;
 };
