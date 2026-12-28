@@ -7,6 +7,7 @@
 #include "ui_dialogsettings.h"
 
 #define ERROR_COLOR QColor(255, 200, 200)
+#define OK_COLOR QColor(200, 255, 200)
 
 const QRegularExpression DialogSettings::mRegexProfileId =
     QRegularExpression(R"(^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$)");
@@ -98,24 +99,32 @@ bool DialogSettings::checkValues()
     if( !match.hasMatch() ) {
         error( "Wrong App ID format", ui->editAppId );
         return false;
+    }else {
+        setColor(ui->editAppId, OK_COLOR);
     }
 
     match = mRegexProfileId.match(ui->editTenantId->text());
     if( !match.hasMatch() ) {
         error( "Wrong Tenant Id", ui->editTenantId );
         return false;
+    }else {
+        setColor(ui->editTenantId, OK_COLOR);
     }
 
     match = mRegexProfileId.match(ui->editCollarProfileId->text());
     if( !match.hasMatch() ) {
         error( "Wrong Collar Profile format", ui->editCollarProfileId );
         return false;
+    }else {
+        setColor(ui->editCollarProfileId, OK_COLOR);
     }
 
     match = mRegexId.match(ui->editGatewayId->text());
     if( !match.hasMatch() ) {
         error( "Wrong Gateway ID format", ui->editGatewayId );
         return false;
+    }else {
+        setColor(ui->editGatewayId, OK_COLOR);
     }
 
     QString apiKey = ui->editApiKey->text();
@@ -123,6 +132,8 @@ bool DialogSettings::checkValues()
     if( !match.hasMatch() ) {
         error( "Wrong API Key format", ui->editApiKey );
         return false;
+    }else {
+        setColor(ui->editApiKey, OK_COLOR);
     }
 
     QString tenantKey = ui->editTenantKey->text();
@@ -130,19 +141,27 @@ bool DialogSettings::checkValues()
     if( !match.hasMatch() ) {
         error( "Wrong Tenant Key format", ui->editTenantKey );
         return false;
+    }else {
+        setColor(ui->editTenantKey, OK_COLOR);
     }
 
     ChirpStackTokenValidator::ValidationResult validatorApiKey = ChirpStackTokenValidator::validateOffline(apiKey);
     if (!validatorApiKey.isValid) {
         error( "Wrong API Key format:" + validatorApiKey.message, ui->editApiKey );
         return false;
+    }else {
+        setColor(ui->editApiKey, OK_COLOR);
     }
 
     ChirpStackTokenValidator::ValidationResult validatorTenantKey = ChirpStackTokenValidator::validateOffline(tenantKey);
     if (!validatorTenantKey.isValid) {
         error( "Wrong Tenant Key format:" + validatorTenantKey.message, ui->editTenantKey );
         return false;
+    }else {
+        setColor(ui->editTenantKey, OK_COLOR);
     }
+
+    ui->labelError->setText("All values are fine!");
 
     return true;
 }
@@ -183,5 +202,7 @@ void DialogSettings::onBtnImportClicked()
     ui->editGatewayId->setText(import.value("Chirpstack/gatewayId").toString());
     ui->editApiKey->setText(import.value("Chirpstack/apiKey").toString());
     ui->editTenantKey->setText(import.value("Chirpstack/tenantKey").toString());
+
+    checkValues();
 }
 
