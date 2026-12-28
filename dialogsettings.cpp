@@ -174,7 +174,7 @@ void DialogSettings::onBtnImportClicked()
         return;
     }
 
-    QSettings import(path);
+    QSettings import(path, QSettings::IniFormat);
 
     ui->editAppId->setText(import.value("Chirpstack/appId").toString());
     ui->editTenantId->setText(import.value("Chirpstack/tenantId").toString());

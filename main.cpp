@@ -112,7 +112,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    QSettings env(ENVIRONMENT_INI);
+    QSettings env(ENVIRONMENT_INI, QSettings::IniFormat);
     DialogInitial dlgInit(env);
     dlgInit.exec();
 
