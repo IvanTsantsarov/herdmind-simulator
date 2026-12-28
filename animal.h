@@ -120,6 +120,8 @@ public:
     Animal(Herd* herd, bool isMale, const QString& name, float x, float y, float grazingCapacity );
     ~Animal();
 
+    void change(const QString& name, bool isMale);
+
     inline const QString& name() const {return mName; }
     inline QVector2D& p(){ return mPosition; }
     inline QVector2D& pos(){ return mPosition; }

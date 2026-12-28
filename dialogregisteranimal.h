@@ -62,6 +62,10 @@ private slots:
 
     void on_comboName_editTextChanged(const QString &arg1);
 
+    void onBtnApplyClicked();
+
+    void onListRegisterCurrentItemChanged(QListWidgetItem *current, QListWidgetItem *previous);
+
 private:
     Ui::DialogRegisterAnimal *ui;
 };

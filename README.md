@@ -39,13 +39,61 @@ sudo apt update && sudo apt install -y \
 sudo apt install qt6-multimedia-dev libqt6multimedia6 gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
 ```
 
-### ChirpStack stack
+## Docker installation
 
-- Docker Engine
-- Docker Compose v2 (`docker compose`)
-- Ports available on the host as listed below
+- Add Docker's official GPG key:
+```bash
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+- Add the repository to Apt sources:
+```bash
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
 
-## Build and Install Qt MQTT (Linux)
+sudo apt update
+```
+
+
+- Install Docker Engine & Docker Compose v2
+
+```bash
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+- Navigate to docker files
+```bash
+cd Projects/herdmind-simulator/chirpstack-docker
+```
+
+- Run it
+```bash
+sudo docker compose up -d
+```
+
+### Configure chirpstack
+
+- Open `localhost:8080` in the browser (user:admin, pass:admin)
+- Add tenant from "Network Server/Tenants" (`Herdmind`) from blue button on the right
+- Select newly created tenant `Herdimd`
+- Select from left menu `Tenant/Applications`
+- Add application from blue button on the right. Ot will appear with application id (in the form like: `03ad2fdf-b029-48b7-bdac-034db5e5c2ef`. You will use it in the settings.
+- Add device profiles from the menu `Tennant/Device Profiles` (`Collar` and `Bolus`) and later use their ids in the settings
+- Create Api keys (Local from `Tenant/Api keys` and global from `Network Server` menu)
+- **Warning:** Api keys are visible only right after creation, so create when start the simulator to fill them in the fields!
+
+
+
+## Qt MQTT
 
 Clone the official Qt MQTT module matching the installed Qt version:
 

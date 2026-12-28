@@ -31,6 +31,8 @@ DialogRegisterAnimal::DialogRegisterAnimal(Herd* herd, QWidget *parent)
     , ui(new Ui::DialogRegisterAnimal)
 {
     ui->setupUi(this);
+    connect(ui->listRegister, &QListWidget::currentItemChanged, this, &DialogRegisterAnimal::onListRegisterCurrentItemChanged);
+    connect(ui->btnApply, &QPushButton::clicked, this, &DialogRegisterAnimal::onBtnApplyClicked);
     mHerd = herd;
 
     mMale = QIcon("://male.svg");
@@ -41,6 +43,7 @@ DialogRegisterAnimal::DialogRegisterAnimal(Herd* herd, QWidget *parent)
     for( auto i = 0; i < mHerd->animalsCount(); i ++) {
         Animal* a = mHerd->animal(i);
         QListWidgetItem* item = new QListWidgetItem( (a->isMale() ? mMale : mFemale), a->name() );
+        item->setData( Qt::UserRole, a->isMale() );
         ui->listRegister->addItem( item );
     }
 
@@ -175,5 +178,57 @@ void DialogRegisterAnimal::on_comboName_editTextChanged(const QString &txt)
     if( Animal::names(false).indexOf(txt) >= 0 ) {
         ui->radioFemale->setChecked(true);
     }
+}
+
+
+void DialogRegisterAnimal::onBtnApplyClicked()
+{
+    QListWidgetItem* currentItem = ui->listRegister->currentItem();
+    QString currentName = currentItem->text();
+    bool currentIsMale = currentItem->data(Qt::UserRole).toBool();
+
+    QString newName = ui->comboName->currentText();
+    bool newIsMale = ui->radioMale->isChecked();
+
+    if( currentName == newName && currentIsMale == newIsMale) {
+        QMessageBox::information(this, "No change possible", QString("Both name and gender are the same."));
+        return;
+    }
+
+    QString question;
+    if( currentName != newName ) {
+        question = QString("Are you sure you want to change the name %1 to %2").arg(currentName).arg(newName);
+
+        if( currentIsMale != newIsMale ) {
+            question += QString(" and gender to %1?").arg(newIsMale ? "male" : "female");
+        }else {
+            question += "?";
+        }
+    }else {
+        question = QString("Are you sure you want to change just the gender to %1?").arg(newIsMale ? "male" : "female");
+    }
+
+
+    if( QMessageBox::Yes != QMessageBox::question(this, "Change?", question) ) {
+        return;
+    }
+
+    Animal* a = mHerd->animal(currentName);
+    if( !a) {
+        qCritical() << "No animal found with name " << currentName;
+        return;
+    }
+
+    a->change(newName, newIsMale);
+}
+
+
+void DialogRegisterAnimal::onListRegisterCurrentItemChanged(QListWidgetItem *current, QListWidgetItem *previous)
+{
+    if( !current) {
+        return;
+    }
+
+    ui->comboName->setCurrentText(current->text());
 }
 

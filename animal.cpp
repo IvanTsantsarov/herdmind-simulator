@@ -44,6 +44,12 @@ Animal::~Animal()
     }
 }
 
+void Animal::change(const QString &name, bool isMale)
+{
+    mName = name;
+    mIsMale = isMale;
+}
+
 QGeoCoordinate Animal::geoPos() const
 {
     return mHerd->meadow()->getGeoLocation(mPosition.toPointF());
