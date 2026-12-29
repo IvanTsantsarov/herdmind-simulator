@@ -50,6 +50,7 @@ void DialogSettings::loadSettings()
 
     if( mIsExternal ) {
         ui->editRestURL->setText(mSettings.value("Chirpstack/apiUrl").toString());
+        ui->spinRestPort->setValue(mSettings.value("Chirpstack/apiPort").toInt());
         ui->editMqttAddress->setText(mSettings.value("MQTT/address").toString());
     }
 
@@ -67,6 +68,7 @@ void DialogSettings::saveSettings()
 
     if( mIsExternal ) {
         mSettings.setValue("Chirpstack/apiUrl", ui->editRestURL->text());
+        mSettings.setValue("Chirpstack/apiPort", ui->spinRestPort->value());
         mSettings.setValue("MQTT/address", ui->editMqttAddress->text());
     }
 
@@ -242,6 +244,7 @@ void DialogSettings::onBtnImportClicked()
 
     if( mIsExternal ) {
         ui->editRestURL->setText(import.value("Chirpstack/apiUrl").toString());
+        ui->spinRestPort->setValue(import.value("Chirpstack/apiPort").toInt());
         ui->editMqttAddress->setText(import.value("MQTT/address").toString());
     }
 
