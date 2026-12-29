@@ -19,6 +19,24 @@ const QRegularExpression DialogSettings::mRegexKey =
     QRegularExpression(R"(^eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\z)");
 
 
+DialogSettings::DialogSettings(QSettings& s, bool isExternal, QWidget *parent)
+    : QDialog(parent),
+    mSettings(s),
+    ui(new Ui::DialogSettings)
+{
+    ui->setupUi(this);
+    mIsExternal = isExternal;
+    ui->labelURL->setVisible(isExternal);
+    ui->editRestURL->setVisible(isExternal);
+
+    ui->labelAddr->setVisible(isExternal);
+    ui->editMqttAddress->setVisible(isExternal);
+
+    connect(ui->btnImport, &QPushButton::clicked, this, &DialogSettings::onBtnImportClicked);
+    loadSettings();
+}
+
+
 
 void DialogSettings::loadSettings()
 {
@@ -31,7 +49,8 @@ void DialogSettings::loadSettings()
     ui->editTenantKey->setText(mSettings.value("Chirpstack/tenantKey").toString());
 
     if( mIsExternal ) {
-        TODO::
+        ui->editRestURL->setText(mSettings.value("Chirpstack/apiUrl").toString());
+        ui->editMqttAddress->setText(mSettings.value("MQTT/address").toString());
     }
 
 }
@@ -47,7 +66,8 @@ void DialogSettings::saveSettings()
     mSettings.setValue("Chirpstack/tenantKey", ui->editTenantKey->text());
 
     if( mIsExternal ) {
-        TODO::
+        mSettings.setValue("Chirpstack/apiUrl", ui->editRestURL->text());
+        mSettings.setValue("MQTT/address", ui->editMqttAddress->text());
     }
 
     mSettings.sync();
@@ -83,19 +103,6 @@ void DialogSettings::error(const QString &str, QWidget* w)
     w->setFocus();
 }
 
-DialogSettings::DialogSettings(QSettings& s, bool isExternal, QWidget *parent)
-    : QDialog(parent),
-    mSettings(s),
-    ui(new Ui::DialogSettings)
-{
-    ui->setupUi(this);
-    mIsExternal = isExternal;
-    ui->labelURL->setVisible(isExternal);
-    ui->editURL->setVisible(isExternal);
-    connect(ui->btnImport, &QPushButton::clicked, this, &DialogSettings::onBtnImportClicked);
-    loadSettings();
-}
-
 DialogSettings::~DialogSettings()
 {
     delete ui;
@@ -106,6 +113,24 @@ DialogSettings::~DialogSettings()
 bool DialogSettings::checkValues()
 {
     QRegularExpressionMatch match;
+
+    if( mIsExternal ) {
+        QUrl restURL = ui->editRestURL->text();
+        if( !restURL.isValid() ){
+            error( "Wrong Rest URL!", ui->editAppId );
+            return false;
+        }else {
+            setColor(ui->editRestURL, OK_COLOR);
+        }
+
+        QUrl mqttAddr = ui->editMqttAddress->text();
+        if( !mqttAddr.isValid() ){
+            error( "Wrong Rest URL!", ui->editMqttAddress );
+            return false;
+        }else {
+            setColor(ui->editMqttAddress, OK_COLOR);
+        }
+    }
 
     match = mRegexProfileId.match(ui->editAppId->text());
     if( !match.hasMatch() ) {
@@ -216,7 +241,8 @@ void DialogSettings::onBtnImportClicked()
     ui->editTenantKey->setText(import.value("Chirpstack/tenantKey").toString());
 
     if( mIsExternal ) {
-        TODO::
+        ui->editRestURL->setText(import.value("Chirpstack/apiUrl").toString());
+        ui->editMqttAddress->setText(import.value("MQTT/address").toString());
     }
 
     checkValues();
