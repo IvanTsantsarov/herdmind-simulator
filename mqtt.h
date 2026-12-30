@@ -27,7 +27,7 @@ public:
     ~Mqtt();
     inline const QString& addr(){ return mAddr; }
     inline quint16 port(){ return mPort; }
-    inline void connectToHost(){ mClient.connectToHost(); };
+    void connectToHost();;
     bool subscribe(const QString& topic);
     bool subscribeToDeviceUpDown(const QString& eui);
     bool subscribeToLog();

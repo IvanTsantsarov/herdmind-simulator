@@ -86,7 +86,7 @@ void DevManager::onDevices(const QJsonObject &jobj)
 
     QJsonArray array = jobj["result"].toArray();
 
-    qInfo() << "Devices from chirpstack received! Syncing...";
+    qInfo() << "[DevManager] Devices from chirpstack received from ApiRest. Syncing...";
 
     // mark devices that is in our list and present also in chirpstack
     // and send delete request to chirpstack to devices that are not in our list

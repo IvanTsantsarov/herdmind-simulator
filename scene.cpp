@@ -611,18 +611,23 @@ bool Scene::saveFence(const QString &path)
 
 bool Scene::loadFence(const QString &path)
 {
+    if( !SimTools::fileExists(path) ) {
+        qInfo() << "Fence file " << path << "not existing";
+        return false;
+    }
+
     bool isOk = true;
     QByteArray ba = SimTools::fileRead(path, &isOk);
 
     if( !isOk) {
-        qCritical() << "Loading fence from %1 failed!" << path;
+        qCritical() << "Loading fence from "<< path << "failed!" ;
         return false;
     }
 
     QString content = QString::fromUtf8(ba);
     QStringList valsList = content.split(',');
     if( valsList.count() % 2 ) {
-        qCritical() << "Loading fence from %1 failed! Fence points %2 not even" << path << valsList.count();
+        qCritical() << "Loading fence from "<< path <<" failed! Fence points " << valsList.count() << "not even";
         return false;
     }
 
@@ -630,7 +635,7 @@ bool Scene::loadFence(const QString &path)
     int pointsCount = valsVec.size() / 2;
 
     if( pointsCount < 3) {
-        qCritical() << "Loading fence - points less then 3" << path;
+        qCritical() << "Loading fence points count less then 3" << path;
         return false;
     }
 

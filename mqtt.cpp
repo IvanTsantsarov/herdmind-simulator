@@ -58,6 +58,12 @@ Mqtt::~Mqtt()
     mIsDestructing = true;
 }
 
+void Mqtt::connectToHost()
+{
+    qInfo() << "Mqtt connecting to host:" << mAddr << ":" << mPort << "...";
+    mClient.connectToHost();
+}
+
 bool Mqtt::subscribe(const QString &topic)
 {
     QMqttSubscription* subscription = mClient.subscribe(topic, 0);
