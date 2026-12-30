@@ -272,11 +272,12 @@ public:
 
 
 #ifdef ONPC
-    Collar( Animal* animal, bool isSimulation,
+    Collar(Animal* animal, bool isSimulation,
            const QByteArray &devEUI = QByteArray(),
            const QByteArray& appKey = QByteArray(),
            const QByteArray& nwkKey = QByteArray(),
-           const QString& addrBT = QString() );
+           const QString& addrBT = QString(),
+           const QByteArray &addr = QByteArray() );
 
     Collar(QString animalName, bool isMale,
            const QByteArray& devEUI,

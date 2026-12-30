@@ -162,7 +162,8 @@ public:
                       const QByteArray &devEUI = QByteArray(),
                       const QByteArray& appKey = QByteArray(),
                       const QByteArray &nwkKey  = QByteArray(),
-                      const QString &addrBT = QString() );
+                      const QString &addrBT = QString() ,
+                      const QByteArray &addr = QByteArray() );
     bool removeCollar();
 
     Collar *putCollar(Collar* mirror);

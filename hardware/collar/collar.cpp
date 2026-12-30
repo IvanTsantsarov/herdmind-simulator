@@ -25,11 +25,13 @@
 Collar::Collar(Animal* animal, bool isSimulation,
                const QByteArray &devEUI,
                const QByteArray& appKey,
-               const QByteArray &nwkKey, const QString &addrBT)
+               const QByteArray &nwkKey,
+               const QString &addrBT,
+               const QByteArray &addr)
     : LoraDevSim(isSimulation, QString("%1 collar").arg(animal->name()),
                 LoraDevSim::Profile::Collar,
                 COLLAR_PC_UPDATE_INTERVAL, COLLAR_PC_SEND_INTERVAL,
-                devEUI, appKey, nwkKey, addrBT.toLatin1()), mAnimal(animal)
+                devEUI, appKey, nwkKey, addrBT.toLatin1(), addr), mAnimal(animal)
 {
     commonConstructor();
 

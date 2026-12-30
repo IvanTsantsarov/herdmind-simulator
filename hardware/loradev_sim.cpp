@@ -19,8 +19,9 @@ LoraDevSim::LoraDevSim(bool isSimulation,
                        int sendInterval,
                        const QByteArray& devEui,
                        const QByteArray& aSKey,
-                       const QByteArray& nSKey
-                       , const QByteArray &addrBT)
+                       const QByteArray& nSKey,
+                       const QByteArray &addrBT,
+                       const QByteArray &addrLW)
     : QObject(nullptr), mIsSimulation(isSimulation), mUpdateInterval(updateInterval), mSendInterval(sendInterval)
 {
     mName = name;
@@ -30,6 +31,7 @@ LoraDevSim::LoraDevSim(bool isSimulation,
     mAppSKey = aSKey.size() ? aSKey : QByteArray::fromHex( SimTools::genAesKey() );
     mNwkSKey = nSKey.size() ? nSKey : QByteArray::fromHex( SimTools::genAesKey() );
     mAddrBT = addrBT;
+    mDevAddr = addrLW;
 
     QTimer delayTimer;
     delayTimer.singleShot( Tools::rnd(0, sendInterval), this, &LoraDevSim::onTimerStart );
@@ -563,12 +565,12 @@ void LoraDevSim::setAKeyHex(const char* key)
 
 void LoraDevSim::setAddrHex(const char *addr)
 {
-    mAddr = QByteArray::fromHex( QByteArray(addr, LORA_ADDR_HEX_LEN) );
+    mDevAddr = QByteArray::fromHex( QByteArray(addr, LORA_ADDR_HEX_LEN) );
 }
 
 QString LoraDevSim::addrHex()
 {
-    return mAddr.toHex();
+    return mDevAddr.toHex();
 }
 
 

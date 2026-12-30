@@ -519,8 +519,8 @@ void DialogCollarSim::on_btnStore_clicked()
     mMirror->setKeysHex( ui->editEui->text(), ui->editAddr->text(), ui->editAKey->text(), ui->editNKey->text());
     mMirror->setAddrStrBT(ui->editAddrBT->text());
     if( ui->checkAddr->isChecked() ) {
-        QString addr = ui->editAddr->text();
-        mMirror->setAddrHex(addr.toLatin1());
+        QByteArray addr = ui->editAddr->text().toLatin1();
+        mMirror->setAddrHex(addr.data());
     }
     mAnimal->putCollar(mMirror);
     mPrevAnimal = mAnimal->name();

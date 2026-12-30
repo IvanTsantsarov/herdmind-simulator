@@ -62,7 +62,7 @@ private:
     QByteArray mDevEUI; // build-in unique 8 bytes like MAC address (ex:0x1234567890AAAAAA)
     QByteArray mNwkSKey;
     QByteArray mAppSKey;
-    QByteArray mAddr;
+    //QByteArray mAddr;
     QByteArray mAddrBT;
 
     // 4 bytes - dynamic address, obtained from chirpstack after accepting connection
@@ -177,7 +177,8 @@ public:
                const QByteArray &devEui = QByteArray(),
                const QByteArray& aSKey = QByteArray(),
                const QByteArray& nSKey = QByteArray(),
-               const QByteArray& addrBT = QByteArray() );
+               const QByteArray& addrBT = QByteArray(),
+               const QByteArray& addrLW = QByteArray());
 
     void setKeysHex(const QString &devEuiHex,
                  const QString &devAddrHex,
@@ -216,7 +217,7 @@ public:
 
     void activate(){ mIsActivated = true; }
     inline bool isActivated(){ return mIsActivated; }
-    bool isFullyActivated() { return mIsActivated && !mAddr.isEmpty(); }
+    bool isFullyActivated() { return mIsActivated && !mDevAddr.isEmpty(); }
 
     // if animal name is specified - returns full info for chirpstack device registration
     QString jsonInfo(const QString &animalName = QString());
